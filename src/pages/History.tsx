@@ -158,7 +158,7 @@ const History = () => {
       <header className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          <span className="text-xl font-bold text-primary font-heading">MyLE</span>
+          <span className="text-xl font-bold text-primary font-heading">MyLE <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></span>
         </button>
         <Button variant="ghost" size="sm" onClick={handleSignOut}>
           <LogOut className="w-4 h-4 mr-1" /> Sign Out
