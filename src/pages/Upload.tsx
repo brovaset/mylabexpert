@@ -115,6 +115,7 @@ const UploadPage = () => {
         normalRange: r.normal_range,
         status: r.status,
         explanation: r.explanation,
+        confidence: r.confidence || "high",
       }));
 
       setResults(mapped);
