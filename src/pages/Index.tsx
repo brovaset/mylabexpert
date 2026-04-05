@@ -88,6 +88,33 @@ const Index = () => {
         </div>
       </header>
 
+      {/* Profile completion banner */}
+      <AnimatePresence>
+        {showProfileBanner && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="max-w-6xl mx-auto w-full px-6">
+              <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+                <UserCircle className="w-5 h-5 text-primary shrink-0" />
+                <p className="text-sm text-foreground flex-1">
+                  <strong>Complete your profile</strong> for demographically-adjusted lab results.
+                </p>
+                <Button size="sm" variant="outline" className="rounded-full text-xs shrink-0" onClick={() => navigate("/profile")}>
+                  Go to Profile
+                </Button>
+                <button onClick={() => setShowProfileBanner(false)} className="p-1 rounded-full hover:bg-muted shrink-0">
+                  <X className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Hero */}
       <main className="flex-1 flex flex-col items-center justify-center px-6">
         <motion.div
