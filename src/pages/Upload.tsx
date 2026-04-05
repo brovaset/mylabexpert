@@ -324,6 +324,12 @@ const UploadPage = () => {
                 </motion.div>
               ))}
 
+              {doctorQuestions.length > 0 && (
+                <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: results.length * 0.1 }}>
+                  <DoctorQuestionsCard questions={doctorQuestions} />
+                </motion.div>
+              )}
+
               <div className="mt-8 p-4 rounded-xl bg-secondary/50 border">
                 <p className="text-xs text-muted-foreground">
                   ⚕️ <strong>Disclaimer:</strong> These explanations are AI-generated for educational purposes only. Always consult a qualified healthcare provider for medical advice.
