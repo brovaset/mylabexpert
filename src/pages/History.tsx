@@ -216,6 +216,11 @@ const History = () => {
                       <LabResultCard result={r} />
                     </motion.div>
                   ))}
+                  {selectedData.doctor_questions.length > 0 && (
+                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: selectedData.results.length * 0.05 }}>
+                      <DoctorQuestionsCard questions={selectedData.doctor_questions} />
+                    </motion.div>
+                  )}
                 </div>
               </motion.div>
             ) : viewMode === "tracking" ? (
