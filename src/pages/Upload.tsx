@@ -30,6 +30,7 @@ const UploadPage = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [results, setResults] = useState<LabResult[] | null>(null);
+  const [doctorQuestions, setDoctorQuestions] = useState<string[]>([]);
   const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
