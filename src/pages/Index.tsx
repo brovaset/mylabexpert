@@ -59,9 +59,6 @@ const Index = () => {
               <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
                 My Profile
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                <LogOut className="w-4 h-4 mr-1" /> Sign Out
-              </Button>
             </>
           ) : (
             <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>

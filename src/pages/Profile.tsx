@@ -188,6 +188,13 @@ const Profile = () => {
               Save Profile
             </Button>
           </div>
+
+          <div className="border-t mt-12 pt-8">
+            <Button variant="outline" className="w-full rounded-full gap-2 text-destructive hover:text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate("/"); }}>
+              <LogOut className="w-4 h-4" /> Sign Out
+            </Button>
+          </div>
+          </div>
         </motion.div>
       </main>
     </div>
