@@ -64,6 +64,7 @@ const UploadPage = () => {
     setFile(f);
     setResults(null);
     setIsSaved(false);
+    setDoctorQuestions([]);
   }, [toast]);
 
   const handleDrop = useCallback(
