@@ -64,6 +64,7 @@ export type Database = {
       lab_uploads: {
         Row: {
           created_at: string
+          doctor_questions: Json | null
           file_name: string
           file_path: string | null
           id: string
@@ -71,6 +72,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          doctor_questions?: Json | null
           file_name: string
           file_path?: string | null
           id?: string
@@ -78,6 +80,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          doctor_questions?: Json | null
           file_name?: string
           file_path?: string | null
           id?: string
