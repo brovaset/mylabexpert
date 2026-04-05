@@ -129,9 +129,6 @@ const History = () => {
     setTrends(trendItems);
   };
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-  };
 
   const selectedData = uploads.find((u) => u.id === selectedUpload);
   const changes = computeChanges(rawResults);
