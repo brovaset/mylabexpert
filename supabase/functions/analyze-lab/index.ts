@@ -210,7 +210,7 @@ After analyzing all results, generate 3-5 specific questions the patient should 
 
     const parsed = JSON.parse(toolCall.function.arguments);
 
-    return new Response(JSON.stringify({ results: parsed.results }), {
+    return new Response(JSON.stringify({ results: parsed.results, doctor_questions: parsed.doctor_questions || [] }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
