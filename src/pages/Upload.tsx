@@ -121,6 +121,7 @@ const UploadPage = () => {
       }));
 
       setResults(mapped);
+      setDoctorQuestions(data.doctor_questions || []);
     } catch (error: any) {
       toast({
         title: "Analysis failed",
