@@ -104,17 +104,20 @@ const History = () => {
   };
 
   const computeTrends = (results: any[]) => {
-    const grouped: Record<string, { value: number; date: string }[]> = {};
+    // Group by test_name AND unit to avoid mixing different units on same chart
+    const grouped: Record<string, { value: number; date: string; unit: string }[]> = {};
     results.forEach((r) => {
       const num = parseFloat(r.value.replace(/,/g, ""));
       if (isNaN(num)) return;
-      if (!grouped[r.test_name]) grouped[r.test_name] = [];
-      grouped[r.test_name].push({ value: num, date: r.created_at });
+      const key = `${r.test_name}||${r.unit}`;
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push({ value: num, date: r.created_at, unit: r.unit });
     });
 
     const trendItems: TrendItem[] = Object.entries(grouped)
       .filter(([, vals]) => vals.length >= 2)
-      .map(([testName, values]) => {
+      .map(([key, values]) => {
+        const testName = key.split("||")[0];
         const sorted = values.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
         const last = sorted[sorted.length - 1].value;
         const prev = sorted[sorted.length - 2].value;

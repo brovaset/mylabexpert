@@ -298,7 +298,7 @@ const UploadPage = () => {
         <AnimatePresence>
           {results && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-              <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
+              <div className="flex items-center justify-between mb-6 gap-3 flex-wrap sticky top-0 z-10 bg-background/95 backdrop-blur-sm py-3 -mx-6 px-6">
                 <h2 className="text-xl font-bold font-heading">Your Results</h2>
                 <div className="flex items-center gap-2">
                   <Button
