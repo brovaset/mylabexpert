@@ -97,18 +97,22 @@ const Index = () => {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="max-w-6xl mx-auto w-full px-6">
-              <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
-                <UserCircle className="w-5 h-5 text-primary shrink-0" />
-                <p className="text-sm text-foreground flex-1">
-                  <strong>Complete your profile</strong> for demographically-adjusted lab results.
-                </p>
-                <Button size="sm" variant="outline" className="rounded-full text-xs shrink-0" onClick={() => navigate("/profile")}>
-                  Go to Profile
-                </Button>
-                <button onClick={() => setShowProfileBanner(false)} className="p-1 rounded-full hover:bg-muted shrink-0">
-                  <X className="w-3.5 h-3.5 text-muted-foreground" />
-                </button>
+            <div className="max-w-6xl mx-auto w-full px-4 sm:px-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <UserCircle className="w-5 h-5 text-primary shrink-0" />
+                  <p className="text-sm text-foreground">
+                    <strong>Complete your profile</strong> for demographically-adjusted lab results.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+                  <Button size="sm" variant="outline" className="rounded-full text-xs" onClick={() => navigate("/profile")}>
+                    Go to Profile
+                  </Button>
+                  <button onClick={() => setShowProfileBanner(false)} className="p-1 rounded-full hover:bg-muted">
+                    <X className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>
