@@ -128,15 +128,21 @@ serve(async (req) => {
                     items: {
                       type: "object",
                       properties: {
-                        test_name: { type: "string" },
-                        value: { type: "string" },
-                        unit: { type: "string" },
-                        normal_range: { type: "string" },
+                        test_name: { type: "string", description: "Full name of the test as shown on the report" },
+                        value: { type: "string", description: "The patient's exact result value as printed" },
+                        unit: { type: "string", description: "Unit of measurement as printed on the report" },
+                        normal_range: { type: "string", description: "Reference range as printed on the report" },
                         status: {
                           type: "string",
                           enum: ["normal", "borderline", "abnormal"],
+                          description: "normal = within range, borderline = within 5% of boundary, abnormal = outside range",
                         },
-                        explanation: { type: "string" },
+                        explanation: { type: "string", description: "2-3 sentence plain-language explanation: what the test measures, what the result means, and next steps if abnormal" },
+                        confidence: {
+                          type: "string",
+                          enum: ["high", "medium", "low"],
+                          description: "high = value clearly readable and interpretation certain, medium = value readable but context may affect interpretation, low = value partially obscured or unusual",
+                        },
                       },
                       required: ["test_name", "value", "unit", "normal_range", "status", "explanation"],
                       additionalProperties: false,
