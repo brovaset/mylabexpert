@@ -122,13 +122,16 @@ const Index = () => {
       </main>
 
       {/* Disclaimer */}
-      <footer className="px-6 py-6 text-center border-t">
-        <p className="text-xs text-muted-foreground max-w-2xl mx-auto">
-          ⚕️ <strong>Medical Disclaimer:</strong> My Lab Expert provides
-          AI-generated explanations for educational purposes only. It is not a
-          substitute for professional medical advice, diagnosis, or treatment.
-          Always consult your doctor or qualified healthcare provider.
-        </p>
+      <footer className="px-6 py-8 text-center border-t bg-destructive/5">
+        <div className="max-w-2xl mx-auto flex items-start gap-3 text-left">
+          <span className="text-2xl leading-none mt-0.5">⚕️</span>
+          <p className="text-sm text-foreground">
+            <strong className="text-destructive">Medical Disclaimer:</strong> My Lab Expert provides
+            AI-generated explanations for educational purposes only. It is not a
+            substitute for professional medical advice, diagnosis, or treatment.
+            Always consult your doctor or qualified healthcare provider.
+          </p>
+        </div>
       </footer>
     </div>
   );
