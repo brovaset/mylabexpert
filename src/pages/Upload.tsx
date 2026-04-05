@@ -17,45 +17,6 @@ export interface LabResult {
   explanation: string;
 }
 
-const demoResults: LabResult[] = [
-  {
-    testName: "Glucose (Fasting)",
-    value: "105",
-    unit: "mg/dL",
-    normalRange: "70–99 mg/dL",
-    status: "borderline",
-    explanation:
-      "Your fasting glucose is slightly above the normal range. This could indicate pre-diabetes. It's a good idea to reduce sugar intake and check again in a few months.",
-  },
-  {
-    testName: "Hemoglobin",
-    value: "14.2",
-    unit: "g/dL",
-    normalRange: "12.0–17.5 g/dL",
-    status: "normal",
-    explanation:
-      "Your hemoglobin level is within the healthy range. This means your blood is carrying oxygen efficiently throughout your body.",
-  },
-  {
-    testName: "White Blood Cells (WBC)",
-    value: "12,500",
-    unit: "cells/mcL",
-    normalRange: "4,500–11,000 cells/mcL",
-    status: "abnormal",
-    explanation:
-      "Your white blood cell count is elevated, which can indicate your body is fighting an infection or inflammation. Please consult your doctor for further evaluation.",
-  },
-  {
-    testName: "Cholesterol (Total)",
-    value: "195",
-    unit: "mg/dL",
-    normalRange: "< 200 mg/dL",
-    status: "normal",
-    explanation:
-      "Your total cholesterol is within a desirable range. Keep up a balanced diet and regular exercise to maintain these levels.",
-  },
-];
-
 const UploadPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -75,11 +36,18 @@ const UploadPage = () => {
 
   const handleFile = useCallback((f: File) => {
     const validTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-    if (!validTypes.includes(f.type)) return;
+    if (!validTypes.includes(f.type)) {
+      toast({ title: "Invalid file", description: "Please upload a PDF, JPG, PNG, or WebP file.", variant: "destructive" });
+      return;
+    }
+    if (f.size > 20 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Please upload a file smaller than 20MB.", variant: "destructive" });
+      return;
+    }
     setFile(f);
     setResults(null);
     setIsSaved(false);
-  }, []);
+  }, [toast]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -93,9 +61,57 @@ const UploadPage = () => {
   const handleAnalyze = async () => {
     if (!file) return;
     setIsAnalyzing(true);
-    await new Promise((r) => setTimeout(r, 2500));
-    setResults(demoResults);
-    setIsAnalyzing(false);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-lab`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: formData,
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to analyze lab results");
+      }
+
+      if (!data.results || data.results.length === 0) {
+        toast({
+          title: "No results found",
+          description: "We couldn't extract any lab values. Please try a clearer image or PDF.",
+          variant: "destructive",
+        });
+        setIsAnalyzing(false);
+        return;
+      }
+
+      const mapped: LabResult[] = data.results.map((r: any) => ({
+        testName: r.test_name,
+        value: r.value,
+        unit: r.unit,
+        normalRange: r.normal_range,
+        status: r.status,
+        explanation: r.explanation,
+      }));
+
+      setResults(mapped);
+    } catch (error: any) {
+      toast({
+        title: "Analysis failed",
+        description: error.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const handleSave = async () => {
@@ -112,7 +128,6 @@ const UploadPage = () => {
 
     setIsSaving(true);
     try {
-      // Create upload record
       const { data: upload, error: uploadError } = await supabase
         .from("lab_uploads")
         .insert({ user_id: session.user.id, file_name: file.name })
@@ -121,7 +136,6 @@ const UploadPage = () => {
 
       if (uploadError) throw uploadError;
 
-      // Insert all results
       const resultRows = results.map((r) => ({
         upload_id: upload.id,
         user_id: session.user.id,
@@ -213,7 +227,14 @@ const UploadPage = () => {
             {file && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 flex justify-center">
                 <Button size="lg" className="rounded-full px-8" onClick={handleAnalyze} disabled={isAnalyzing}>
-                  {isAnalyzing ? (<><Loader2 className="w-4 h-4 animate-spin" />Analyzing...</>) : "Analyze My Results"}
+                  {isAnalyzing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Analyzing your results...
+                    </>
+                  ) : (
+                    "Analyze My Results"
+                  )}
                 </Button>
               </motion.div>
             )}
