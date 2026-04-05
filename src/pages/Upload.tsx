@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
+import DoctorQuestionsCard from "@/components/DoctorQuestionsCard";
 import type { Session } from "@supabase/supabase-js";
 
 export interface LabResult {
