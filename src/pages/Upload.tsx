@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Upload as UploadIcon, FileImage, X, Loader2, ArrowLeft, Save, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
@@ -186,7 +188,44 @@ const UploadPage = () => {
           Upload a photo or PDF of your lab report and we'll explain it for you.
         </p>
 
-        {!results && (
+        {/* Analyzing skeleton */}
+        {isAnalyzing && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-6"
+          >
+            <div className="flex flex-col items-center text-center mb-8">
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                <Loader2 className="w-8 h-8 text-primary animate-spin" />
+              </div>
+              <h2 className="text-lg font-bold font-heading mb-1">Analyzing your lab report</h2>
+              <p className="text-sm text-muted-foreground">
+                Our AI is reading and interpreting your results…
+              </p>
+              <Progress value={undefined} className="w-48 mt-4 h-2 [&>div]:animate-pulse" />
+            </div>
+
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-card rounded-2xl border p-5 shadow-sm space-y-3">
+                <div className="flex items-start justify-between">
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-3 w-28" />
+                  </div>
+                  <Skeleton className="h-6 w-24 rounded-full" />
+                </div>
+                <Skeleton className="h-8 w-20" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-3/4" />
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        )}
+
+        {!results && !isAnalyzing && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <div
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
@@ -226,15 +265,8 @@ const UploadPage = () => {
 
             {file && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 flex justify-center">
-                <Button size="lg" className="rounded-full px-8" onClick={handleAnalyze} disabled={isAnalyzing}>
-                  {isAnalyzing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Analyzing your results...
-                    </>
-                  ) : (
-                    "Analyze My Results"
-                  )}
+                <Button size="lg" className="rounded-full px-8" onClick={handleAnalyze}>
+                  Analyze My Results
                 </Button>
               </motion.div>
             )}
