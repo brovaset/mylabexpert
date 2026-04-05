@@ -84,6 +84,26 @@ const UploadPage = () => {
       const formData = new FormData();
       formData.append("file", file);
 
+      // Fetch demographic data if user is logged in
+      if (session) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("date_of_birth, sex, ethnicity")
+          .eq("user_id", session.user.id)
+          .maybeSingle();
+
+        if (profile) {
+          if (profile.date_of_birth) {
+            const age = Math.floor(
+              (Date.now() - new Date(profile.date_of_birth).getTime()) / (365.25 * 24 * 60 * 60 * 1000)
+            );
+            formData.append("age", String(age));
+          }
+          if (profile.sex) formData.append("sex", profile.sex);
+          if (profile.ethnicity) formData.append("ethnicity", profile.ethnicity);
+        }
+      }
+
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-lab`,
         {
