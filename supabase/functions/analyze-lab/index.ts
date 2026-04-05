@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -6,41 +7,123 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// --- In-memory rate limiter (per isolate) ---
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
+const RATE_LIMIT_MAX = 5; // max 5 requests per minute per user/IP
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(key);
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  entry.count++;
+  return entry.count > RATE_LIMIT_MAX;
+}
+
+// --- Allowed MIME types ---
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp",
+  "image/tiff", "image/heic", "image/heif", "image/avif",
+]);
+const ALLOWED_DOC_TYPES = new Set([
+  "application/pdf", "text/plain", "text/csv",
+]);
+const ALL_ALLOWED = new Set([...ALLOWED_IMAGE_TYPES, ...ALLOWED_DOC_TYPES]);
+
+const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+
+function jsonResponse(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+  // Only allow POST
+  if (req.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed" }, 405);
+  }
 
-    const contentType = req.headers.get("content-type") || "";
-    if (!contentType.includes("multipart/form-data")) {
-      return new Response(JSON.stringify({ error: "Expected multipart/form-data with a file" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+  try {
+    // --- Authenticate the user via JWT ---
+    const authHeader = req.headers.get("authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+
+    // Use user ID for rate limiting if authenticated, fall back to IP
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rateLimitKey = user?.id ?? clientIp;
+
+    // --- Rate limiting ---
+    if (isRateLimited(rateLimitKey)) {
+      return jsonResponse(
+        { error: "Too many requests. Please wait a minute before trying again." },
+        429,
+      );
     }
 
+    // Allow unauthenticated usage (guest analysis) but log it
+    if (authError || !user) {
+      console.log("Unauthenticated request from IP:", clientIp);
+    }
+
+    // --- Validate content type ---
+    const contentType = req.headers.get("content-type") || "";
+    if (!contentType.includes("multipart/form-data")) {
+      return jsonResponse({ error: "Expected multipart/form-data with a file" }, 400);
+    }
+
+    // --- Extract and validate file ---
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     if (!file) {
-      return new Response(JSON.stringify({ error: "No file provided" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "No file provided" }, 400);
     }
 
-    // Convert file to base64
+    // Validate file size
+    if (file.size > MAX_FILE_SIZE) {
+      return jsonResponse({ error: "File too large. Maximum size is 20MB." }, 413);
+    }
+
+    if (file.size === 0) {
+      return jsonResponse({ error: "File is empty." }, 400);
+    }
+
+    // Validate MIME type
+    const mimeType = file.type || "application/octet-stream";
+    if (!ALL_ALLOWED.has(mimeType)) {
+      return jsonResponse(
+        { error: "Unsupported file type. Please upload an image, PDF, or text file." },
+        415,
+      );
+    }
+
+    // --- Process file ---
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
     const arrayBuffer = await file.arrayBuffer();
     const base64 = btoa(
       new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), "")
     );
 
-    const mimeType = file.type || "application/octet-stream";
-    const isImage = mimeType.startsWith("image/") || mimeType === "application/pdf";
-    const isText = ["text/plain", "text/csv"].includes(mimeType);
+    const isImage = ALLOWED_IMAGE_TYPES.has(mimeType) || mimeType === "application/pdf";
+    const isText = mimeType === "text/plain" || mimeType === "text/csv";
 
     const systemPrompt = `You are an expert clinical laboratory scientist with deep knowledge of pathology, hematology, clinical chemistry, immunology, and microbiology. Your task is to accurately extract and interpret lab test results from a patient's report.
 
@@ -87,22 +170,21 @@ After analyzing all results, generate 3-5 specific questions the patient should 
 - If you cannot read a value clearly from the document, skip that test entirely rather than guessing.`;
 
     // Build user message content based on file type
-    let userContent: any[];
+    let userContent: unknown[];
     if (isText) {
-      // For text/CSV files, decode and send as text
       const textDecoder = new TextDecoder();
       const textContent = textDecoder.decode(new Uint8Array(arrayBuffer));
+      // Truncate extremely long text to prevent prompt injection / excessive token usage
+      const safeText = textContent.slice(0, 50_000);
       userContent = [
-        { type: "text", text: `Here is the lab report content:\n\n${textContent}\n\nPlease analyze and extract all test results.` },
+        { type: "text", text: `Here is the lab report content:\n\n${safeText}\n\nPlease analyze and extract all test results.` },
       ];
     } else if (isImage) {
-      // For images and PDFs, send as base64 image
       userContent = [
         { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64}` } },
         { type: "text", text: "Please analyze this lab report and extract all test results. Return the results as structured data." },
       ];
     } else {
-      // For Word, Excel, and other binary docs, send as base64 and let the model try
       userContent = [
         { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64}` } },
         { type: "text", text: "This is a lab report document. Please analyze it and extract all test results. Return the results as structured data." },
@@ -144,11 +226,11 @@ After analyzing all results, generate 3-5 specific questions the patient should 
                           enum: ["normal", "borderline", "abnormal"],
                           description: "normal = within range, borderline = within 5% of boundary, abnormal = outside range",
                         },
-                        explanation: { type: "string", description: "2-3 sentence plain-language explanation: what the test measures, what the result means, and next steps if abnormal" },
+                        explanation: { type: "string", description: "2-3 sentence plain-language explanation" },
                         confidence: {
                           type: "string",
                           enum: ["high", "medium", "low"],
-                          description: "high = value clearly readable and interpretation certain, medium = value readable but context may affect interpretation, low = value partially obscured or unusual",
+                          description: "high = clearly readable, medium = readable but context-dependent, low = partially obscured",
                         },
                       },
                       required: ["test_name", "value", "unit", "normal_range", "status", "explanation", "confidence"],
@@ -157,11 +239,8 @@ After analyzing all results, generate 3-5 specific questions the patient should 
                   },
                   doctor_questions: {
                     type: "array",
-                    description: "3-5 specific, high-value questions the patient should ask their doctor based on the lab results. Focus on: why values changed, how results affect current health, what next diagnostic steps are, and lifestyle modifications. Make questions conversational and personalized to the actual values found. Only generate questions if there are abnormal or borderline results.",
-                    items: {
-                      type: "string",
-                      description: "A specific question referencing actual test values and findings",
-                    },
+                    description: "3-5 specific questions for the doctor based on abnormal/borderline results. Empty array if all normal.",
+                    items: { type: "string" },
                   },
                 },
                 required: ["results", "doctor_questions"],
@@ -179,22 +258,13 @@ After analyzing all results, generate 3-5 specific questions the patient should 
       console.error("AI gateway error:", response.status, errorText);
 
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return jsonResponse({ error: "Rate limit exceeded. Please try again in a moment." }, 429);
       }
       if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add funds." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return jsonResponse({ error: "AI credits exhausted. Please add funds." }, 402);
       }
 
-      return new Response(JSON.stringify({ error: "Failed to analyze the lab report. Please try again." }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Failed to analyze the lab report. Please try again." }, 500);
     }
 
     const data = await response.json();
@@ -202,22 +272,37 @@ After analyzing all results, generate 3-5 specific questions the patient should 
 
     if (!toolCall?.function?.arguments) {
       console.error("No tool call in response:", JSON.stringify(data));
-      return new Response(JSON.stringify({ error: "Could not extract results from the lab report. Please try a clearer image." }), {
-        status: 422,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Could not extract results from the lab report. Please try a clearer image." }, 422);
     }
 
     const parsed = JSON.parse(toolCall.function.arguments);
 
-    return new Response(JSON.stringify({ results: parsed.results, doctor_questions: parsed.doctor_questions || [] }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    // Validate parsed output structure
+    if (!Array.isArray(parsed.results)) {
+      return jsonResponse({ error: "Unexpected response format from AI. Please try again." }, 500);
+    }
+
+    // Sanitize results — strip any unexpected fields
+    const sanitizedResults = parsed.results.map((r: Record<string, unknown>) => ({
+      test_name: String(r.test_name ?? "").slice(0, 200),
+      value: String(r.value ?? "").slice(0, 100),
+      unit: String(r.unit ?? "").slice(0, 50),
+      normal_range: String(r.normal_range ?? "").slice(0, 100),
+      status: ["normal", "borderline", "abnormal"].includes(String(r.status)) ? r.status : "normal",
+      explanation: String(r.explanation ?? "").slice(0, 1000),
+      confidence: ["high", "medium", "low"].includes(String(r.confidence)) ? r.confidence : "medium",
+    }));
+
+    const sanitizedQuestions = Array.isArray(parsed.doctor_questions)
+      ? parsed.doctor_questions.map((q: unknown) => String(q).slice(0, 500)).slice(0, 10)
+      : [];
+
+    return jsonResponse({ results: sanitizedResults, doctor_questions: sanitizedQuestions });
   } catch (e) {
     console.error("analyze-lab error:", e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    return jsonResponse(
+      { error: e instanceof Error ? e.message : "Unknown error" },
+      500,
     );
   }
 });
