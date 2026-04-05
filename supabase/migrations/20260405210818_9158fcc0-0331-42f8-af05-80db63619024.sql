@@ -1,0 +1,1 @@
+ALTER TABLE public.lab_uploads ADD COLUMN doctor_questions jsonb DEFAULT '[]'::jsonb;

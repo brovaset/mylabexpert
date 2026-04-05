@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
 import TrendChart from "@/components/TrendChart";
 import ChangesSummary, { computeChanges } from "@/components/ChangesSummary";
+import DoctorQuestionsCard from "@/components/DoctorQuestionsCard";
 import type { LabResult } from "@/pages/Upload";
 
 interface UploadWithResults {
@@ -15,6 +16,7 @@ interface UploadWithResults {
   file_name: string;
   created_at: string;
   results: LabResult[];
+  doctor_questions: string[];
 }
 
 interface TrendItem {
@@ -79,10 +81,11 @@ const History = () => {
 
     setRawResults(resultsData || []);
 
-    const mapped: UploadWithResults[] = (uploadsData || []).map((u) => ({
+    const mapped: UploadWithResults[] = (uploadsData || []).map((u: any) => ({
       id: u.id,
       file_name: u.file_name,
       created_at: u.created_at,
+      doctor_questions: u.doctor_questions || [],
       results: (resultsData || [])
         .filter((r) => r.upload_id === u.id)
         .map((r) => ({
@@ -213,6 +216,11 @@ const History = () => {
                       <LabResultCard result={r} />
                     </motion.div>
                   ))}
+                  {selectedData.doctor_questions.length > 0 && (
+                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: selectedData.results.length * 0.05 }}>
+                      <DoctorQuestionsCard questions={selectedData.doctor_questions} />
+                    </motion.div>
+                  )}
                 </div>
               </motion.div>
             ) : viewMode === "tracking" ? (
