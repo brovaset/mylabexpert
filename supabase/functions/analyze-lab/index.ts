@@ -74,6 +74,13 @@ serve(async (req) => {
 - WBC: Distinguish between infection-related elevation vs concerning patterns.
 - Iron studies: Interpret ferritin, TIBC, and serum iron together when multiple are present.
 
+## Doctor Discussion Questions
+After analyzing all results, generate 3-5 specific questions the patient should ask their doctor. ONLY generate questions if there are abnormal or borderline results. Rules:
+- Reference the patient's ACTUAL values and test names (e.g., "My LDL is 165 mg/dL, which is above the 100 mg/dL optimal level...")
+- Focus on: (1) Why a value may have changed, (2) How it affects current symptoms or health, (3) What next diagnostic steps are recommended, (4) Lifestyle or medication adjustments
+- Make questions conversational and empowering, not clinical
+- If all results are normal, return an empty array for doctor_questions
+
 ## Quality Checks
 - If a value seems physiologically impossible (e.g., glucose = 5000), note it may be a reading error.
 - If units don't match the expected test (e.g., hemoglobin in mEq/L), flag the discrepancy.
@@ -119,7 +126,7 @@ serve(async (req) => {
             type: "function",
             function: {
               name: "return_lab_results",
-              description: "Return the extracted lab test results in structured format",
+              description: "Return the extracted lab test results and personalized doctor questions in structured format",
               parameters: {
                 type: "object",
                 properties: {
@@ -148,8 +155,16 @@ serve(async (req) => {
                       additionalProperties: false,
                     },
                   },
+                  doctor_questions: {
+                    type: "array",
+                    description: "3-5 specific, high-value questions the patient should ask their doctor based on the lab results. Focus on: why values changed, how results affect current health, what next diagnostic steps are, and lifestyle modifications. Make questions conversational and personalized to the actual values found. Only generate questions if there are abnormal or borderline results.",
+                    items: {
+                      type: "string",
+                      description: "A specific question referencing actual test values and findings",
+                    },
+                  },
                 },
-                required: ["results"],
+                required: ["results", "doctor_questions"],
                 additionalProperties: false,
               },
             },
@@ -195,7 +210,7 @@ serve(async (req) => {
 
     const parsed = JSON.parse(toolCall.function.arguments);
 
-    return new Response(JSON.stringify({ results: parsed.results }), {
+    return new Response(JSON.stringify({ results: parsed.results, doctor_questions: parsed.doctor_questions || [] }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

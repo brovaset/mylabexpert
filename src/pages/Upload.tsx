@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
+import DoctorQuestionsCard from "@/components/DoctorQuestionsCard";
 import type { Session } from "@supabase/supabase-js";
 
 export interface LabResult {
@@ -29,6 +30,7 @@ const UploadPage = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [results, setResults] = useState<LabResult[] | null>(null);
+  const [doctorQuestions, setDoctorQuestions] = useState<string[]>([]);
   const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
@@ -62,6 +64,7 @@ const UploadPage = () => {
     setFile(f);
     setResults(null);
     setIsSaved(false);
+    setDoctorQuestions([]);
   }, [toast]);
 
   const handleDrop = useCallback(
@@ -119,6 +122,7 @@ const UploadPage = () => {
       }));
 
       setResults(mapped);
+      setDoctorQuestions(data.doctor_questions || []);
     } catch (error: any) {
       toast({
         title: "Analysis failed",
@@ -319,6 +323,12 @@ const UploadPage = () => {
                   <LabResultCard result={result} />
                 </motion.div>
               ))}
+
+              {doctorQuestions.length > 0 && (
+                <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: results.length * 0.1 }}>
+                  <DoctorQuestionsCard questions={doctorQuestions} />
+                </motion.div>
+              )}
 
               <div className="mt-8 p-4 rounded-xl bg-secondary/50 border">
                 <p className="text-xs text-muted-foreground">
