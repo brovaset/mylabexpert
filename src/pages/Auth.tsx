@@ -7,8 +7,10 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+type View = "login" | "signup" | "forgot";
+
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const [view, setView] = useState<View>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -20,7 +22,17 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      if (isLogin) {
+      if (view === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (error) throw error;
+        toast({
+          title: "Check your email",
+          description: "We've sent you a password reset link.",
+        });
+        setView("login");
+      } else if (view === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         navigate("/history");
@@ -47,6 +59,13 @@ const Auth = () => {
     }
   };
 
+  const title = view === "login" ? "Welcome back" : view === "signup" ? "Create an account" : "Reset your password";
+  const subtitle = view === "login"
+    ? "Sign in to view your saved lab results."
+    : view === "signup"
+    ? "Sign up to save and track your lab results over time."
+    : "Enter your email and we'll send you a reset link.";
+
   return (
     <div className="min-h-screen flex flex-col">
       <header className="px-6 py-4 flex items-center max-w-6xl mx-auto w-full">
@@ -58,14 +77,8 @@ const Auth = () => {
 
       <main className="flex-1 flex items-center justify-center px-6">
         <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-bold font-heading mb-2">
-            {isLogin ? "Welcome back" : "Create an account"}
-          </h1>
-          <p className="text-muted-foreground mb-8 text-sm">
-            {isLogin
-              ? "Sign in to view your saved lab results."
-              : "Sign up to save and track your lab results over time."}
-          </p>
+          <h1 className="text-2xl font-bold font-heading mb-2">{title}</h1>
+          <p className="text-muted-foreground mb-8 text-sm">{subtitle}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -79,32 +92,53 @@ const Auth = () => {
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                minLength={6}
-              />
-            </div>
+            {view !== "forgot" && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Password</Label>
+                  {view === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => setView("forgot")}
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  minLength={6}
+                />
+              </div>
+            )}
             <Button type="submit" className="w-full rounded-full" disabled={loading}>
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isLogin ? "Sign In" : "Sign Up"}
+              {view === "login" ? "Sign In" : view === "signup" ? "Sign Up" : "Send Reset Link"}
             </Button>
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
-            {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-            <button
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-primary font-semibold hover:underline"
-            >
-              {isLogin ? "Sign Up" : "Sign In"}
-            </button>
+            {view === "login" ? (
+              <>
+                Don't have an account?{" "}
+                <button onClick={() => setView("signup")} className="text-primary font-semibold hover:underline">
+                  Sign Up
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{" "}
+                <button onClick={() => setView("login")} className="text-primary font-semibold hover:underline">
+                  Sign In
+                </button>
+              </>
+            )}
           </p>
         </div>
       </main>
