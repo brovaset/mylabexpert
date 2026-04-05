@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Calendar, ChevronRight, LogOut, TrendingUp, TrendingDown, Minus, BarChart3 } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -129,9 +129,6 @@ const History = () => {
     setTrends(trendItems);
   };
 
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-  };
 
   const selectedData = uploads.find((u) => u.id === selectedUpload);
   const changes = computeChanges(rawResults);
@@ -160,9 +157,6 @@ const History = () => {
           <ArrowLeft className="w-4 h-4" />
           <span className="text-xl font-bold text-primary font-heading">MyLE <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></span>
         </button>
-        <Button variant="ghost" size="sm" onClick={handleSignOut}>
-          <LogOut className="w-4 h-4 mr-1" /> Sign Out
-        </Button>
       </header>
 
       <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
