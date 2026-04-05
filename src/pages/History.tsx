@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Calendar, ChevronRight, LogOut, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, LogOut, TrendingUp, TrendingDown, Minus, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
+import TrendChart from "@/components/TrendChart";
+import ChangesSummary, { computeChanges } from "@/components/ChangesSummary";
 import type { LabResult } from "@/pages/Upload";
 
 interface UploadWithResults {
@@ -21,6 +23,8 @@ interface TrendItem {
   trend: "up" | "down" | "stable";
 }
 
+type ViewMode = "overview" | "detail" | "tracking";
+
 const History = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -28,6 +32,8 @@ const History = () => {
   const [loading, setLoading] = useState(true);
   const [selectedUpload, setSelectedUpload] = useState<string | null>(null);
   const [trends, setTrends] = useState<TrendItem[]>([]);
+  const [viewMode, setViewMode] = useState<ViewMode>("overview");
+  const [rawResults, setRawResults] = useState<any[]>([]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -70,6 +76,8 @@ const History = () => {
       setLoading(false);
       return;
     }
+
+    setRawResults(resultsData || []);
 
     const mapped: UploadWithResults[] = (uploadsData || []).map((u) => ({
       id: u.id,
@@ -120,6 +128,24 @@ const History = () => {
   };
 
   const selectedData = uploads.find((u) => u.id === selectedUpload);
+  const changes = computeChanges(rawResults);
+
+  // Build chart data from raw results
+  const chartData = trends.map((t) => {
+    const matchingResults = rawResults.filter((r) => r.test_name === t.testName);
+    const normalRange = matchingResults[0]?.normal_range || "";
+    const unit = matchingResults[0]?.unit || "";
+    return {
+      testName: t.testName,
+      unit,
+      normalRange,
+      data: t.values.map((v) => ({
+        date: v.date,
+        value: v.value,
+        label: new Date(v.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      })),
+    };
+  });
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -135,7 +161,30 @@ const History = () => {
 
       <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
         <h1 className="text-2xl md:text-3xl font-bold font-heading mb-2">Your History</h1>
-        <p className="text-muted-foreground mb-8">View past lab results and track changes over time.</p>
+        <p className="text-muted-foreground mb-6">View past lab results and track changes over time.</p>
+
+        {/* Tab navigation */}
+        {!loading && uploads.length > 0 && !selectedUpload && (
+          <div className="flex gap-2 mb-8">
+            <Button
+              variant={viewMode === "overview" ? "default" : "outline"}
+              size="sm"
+              className="rounded-full"
+              onClick={() => setViewMode("overview")}
+            >
+              <Calendar className="w-4 h-4 mr-1" /> Uploads
+            </Button>
+            <Button
+              variant={viewMode === "tracking" ? "default" : "outline"}
+              size="sm"
+              className="rounded-full"
+              onClick={() => setViewMode("tracking")}
+              disabled={trends.length === 0}
+            >
+              <BarChart3 className="w-4 h-4 mr-1" /> Track Changes
+            </Button>
+          </div>
+        )}
 
         {loading ? (
           <div className="text-center py-20 text-muted-foreground">Loading...</div>
@@ -147,77 +196,116 @@ const History = () => {
             </Button>
           </div>
         ) : (
-          <>
-            {/* Trends */}
-            {trends.length > 0 && !selectedUpload && (
-              <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-10">
-                <h2 className="text-lg font-bold font-heading mb-4">Trends</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {trends.map((t) => (
-                    <div key={t.testName} className="bg-card rounded-xl border p-4 flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-sm">{t.testName}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {t.values[t.values.length - 1].value} (latest)
-                        </p>
-                      </div>
-                      {t.trend === "up" && <TrendingUp className="w-5 h-5 text-warning" />}
-                      {t.trend === "down" && <TrendingDown className="w-5 h-5 text-primary" />}
-                      {t.trend === "stable" && <Minus className="w-5 h-5 text-success" />}
-                    </div>
+          <AnimatePresence mode="wait">
+            {/* Detail view */}
+            {selectedUpload && selectedData ? (
+              <motion.div key="detail" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                <button onClick={() => setSelectedUpload(null)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
+                  <ArrowLeft className="w-3 h-3" /> Back to list
+                </button>
+                <h2 className="text-lg font-bold font-heading mb-1">{selectedData.file_name}</h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  {new Date(selectedData.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+                </p>
+                <div className="space-y-4">
+                  {selectedData.results.map((r, i) => (
+                    <motion.div key={r.testName} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+                      <LabResultCard result={r} />
+                    </motion.div>
                   ))}
                 </div>
-              </motion.section>
-            )}
-
-            {/* Upload list or detail */}
-            <AnimatePresence mode="wait">
-              {selectedUpload && selectedData ? (
-                <motion.div key="detail" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                  <button onClick={() => setSelectedUpload(null)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
-                    <ArrowLeft className="w-3 h-3" /> Back to list
-                  </button>
-                  <h2 className="text-lg font-bold font-heading mb-1">{selectedData.file_name}</h2>
-                  <p className="text-sm text-muted-foreground mb-6">
-                    {new Date(selectedData.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-                  </p>
-                  <div className="space-y-4">
-                    {selectedData.results.map((r, i) => (
-                      <motion.div key={r.testName} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                        <LabResultCard result={r} />
-                      </motion.div>
-                    ))}
+              </motion.div>
+            ) : viewMode === "tracking" ? (
+              /* Tracking view */
+              <motion.div key="tracking" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                {/* Changes summary */}
+                {changes.length > 0 && (
+                  <div className="mb-8">
+                    <ChangesSummary changes={changes} />
                   </div>
-                </motion.div>
-              ) : (
-                <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <h2 className="text-lg font-bold font-heading mb-4">Past Uploads</h2>
-                  <div className="space-y-3">
-                    {uploads.map((u) => (
-                      <button
-                        key={u.id}
-                        onClick={() => setSelectedUpload(u.id)}
-                        className="w-full bg-card rounded-xl border p-4 flex items-center justify-between hover:border-primary/40 transition-colors text-left"
-                      >
-                        <div className="flex items-center gap-3">
-                          <Calendar className="w-5 h-5 text-muted-foreground" />
+                )}
+
+                {/* Trend charts */}
+                <h2 className="text-lg font-bold font-heading mb-4">Trends Over Time</h2>
+                <div className="space-y-4">
+                  {chartData.map((chart) => (
+                    <motion.div
+                      key={chart.testName}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                    >
+                      <TrendChart
+                        testName={chart.testName}
+                        data={chart.data}
+                        unit={chart.unit}
+                        normalRange={chart.normalRange}
+                      />
+                    </motion.div>
+                  ))}
+                </div>
+
+                {chartData.length === 0 && (
+                  <p className="text-center text-muted-foreground py-10">
+                    Upload at least two lab results to see trends.
+                  </p>
+                )}
+              </motion.div>
+            ) : (
+              /* Overview / upload list */
+              <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                {/* Quick trends */}
+                {trends.length > 0 && (
+                  <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="text-lg font-bold font-heading">Quick Trends</h2>
+                      <Button variant="ghost" size="sm" onClick={() => setViewMode("tracking")} className="text-xs">
+                        View details <ChevronRight className="w-3 h-3 ml-1" />
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {trends.slice(0, 4).map((t) => (
+                        <div key={t.testName} className="bg-card rounded-xl border p-4 flex items-center justify-between">
                           <div>
-                            <p className="font-semibold text-sm">{u.file_name}</p>
+                            <p className="font-semibold text-sm">{t.testName}</p>
                             <p className="text-xs text-muted-foreground">
-                              {new Date(u.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
-                              {" · "}
-                              {u.results.length} test{u.results.length !== 1 ? "s" : ""}
+                              {t.values[t.values.length - 1].value} (latest)
                             </p>
                           </div>
+                          {t.trend === "up" && <TrendingUp className="w-5 h-5 text-warning" />}
+                          {t.trend === "down" && <TrendingDown className="w-5 h-5 text-primary" />}
+                          {t.trend === "stable" && <Minus className="w-5 h-5 text-success" />}
                         </div>
-                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                      </button>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </>
+                      ))}
+                    </div>
+                  </motion.section>
+                )}
+
+                <h2 className="text-lg font-bold font-heading mb-4">Past Uploads</h2>
+                <div className="space-y-3">
+                  {uploads.map((u) => (
+                    <button
+                      key={u.id}
+                      onClick={() => setSelectedUpload(u.id)}
+                      className="w-full bg-card rounded-xl border p-4 flex items-center justify-between hover:border-primary/40 transition-colors text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Calendar className="w-5 h-5 text-muted-foreground" />
+                        <div>
+                          <p className="font-semibold text-sm">{u.file_name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(u.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+                            {" · "}
+                            {u.results.length} test{u.results.length !== 1 ? "s" : ""}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
       </main>
     </div>
