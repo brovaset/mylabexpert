@@ -38,9 +38,11 @@ serve(async (req) => {
       new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), "")
     );
 
-    const mimeType = file.type || "image/jpeg";
+    const mimeType = file.type || "application/octet-stream";
+    const isImage = mimeType.startsWith("image/") || mimeType === "application/pdf";
+    const isText = ["text/plain", "text/csv"].includes(mimeType);
 
-    const systemPrompt = `You are a medical lab result analyzer. You will receive an image or PDF of a lab report. Extract every lab test value you can find and return structured data.
+    const systemPrompt = `You are a medical lab result analyzer. You will receive a lab report (as an image, PDF, or text). Extract every lab test value you can find and return structured data.
 
 For each test found, provide:
 - test_name: The full name of the test
@@ -56,6 +58,29 @@ Important rules:
 - Write explanations in warm, reassuring language when possible
 - If you cannot read a value clearly, skip it rather than guessing`;
 
+    // Build user message content based on file type
+    let userContent: any[];
+    if (isText) {
+      // For text/CSV files, decode and send as text
+      const textDecoder = new TextDecoder();
+      const textContent = textDecoder.decode(new Uint8Array(arrayBuffer));
+      userContent = [
+        { type: "text", text: `Here is the lab report content:\n\n${textContent}\n\nPlease analyze and extract all test results.` },
+      ];
+    } else if (isImage) {
+      // For images and PDFs, send as base64 image
+      userContent = [
+        { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64}` } },
+        { type: "text", text: "Please analyze this lab report and extract all test results. Return the results as structured data." },
+      ];
+    } else {
+      // For Word, Excel, and other binary docs, send as base64 and let the model try
+      userContent = [
+        { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64}` } },
+        { type: "text", text: "This is a lab report document. Please analyze it and extract all test results. Return the results as structured data." },
+      ];
+    }
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -66,19 +91,7 @@ Important rules:
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
-          {
-            role: "user",
-            content: [
-              {
-                type: "image_url",
-                image_url: { url: `data:${mimeType};base64,${base64}` },
-              },
-              {
-                type: "text",
-                text: "Please analyze this lab report and extract all test results. Return the results as structured data.",
-              },
-            ],
-          },
+          { role: "user", content: userContent },
         ],
         tools: [
           {
