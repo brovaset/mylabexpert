@@ -37,9 +37,21 @@ const UploadPage = () => {
   }, []);
 
   const handleFile = useCallback((f: File) => {
-    const validTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-    if (!validTypes.includes(f.type)) {
-      toast({ title: "Invalid file", description: "Please upload a PDF, JPG, PNG, or WebP file.", variant: "destructive" });
+    const imageTypes = [
+      "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp",
+      "image/tiff", "image/svg+xml", "image/heic", "image/heif", "image/avif",
+    ];
+    const docTypes = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/plain", "text/csv",
+    ];
+    const allValid = [...imageTypes, ...docTypes];
+    if (!allValid.includes(f.type) && !f.name.match(/\.(heic|heif|jfif|tif|tiff|bmp|avif|doc|docx|xls|xlsx|csv|txt)$/i)) {
+      toast({ title: "Unsupported file", description: "Please upload an image, PDF, Word, Excel, or text file.", variant: "destructive" });
       return;
     }
     if (f.size > 20 * 1024 * 1024) {
