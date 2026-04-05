@@ -17,6 +17,7 @@ export interface LabResult {
   normalRange: string;
   status: "normal" | "borderline" | "abnormal";
   explanation: string;
+  confidence?: "high" | "medium" | "low";
 }
 
 const UploadPage = () => {
