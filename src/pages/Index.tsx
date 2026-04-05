@@ -29,9 +29,14 @@ const Index = () => {
       {/* Header */}
       <header className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
         <h2 className="text-xl font-bold text-primary font-heading">MyLE</h2>
-        <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
-          Sign In
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
+            My History
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
+            Sign In
+          </Button>
+        </div>
       </header>
 
       {/* Hero */}
