@@ -63,7 +63,7 @@ const Profile = () => {
     setSaving(true);
     const { error } = await supabase
       .from("profiles")
-      .update({ first_name: firstName, last_name: lastName, email, phone })
+      .update({ first_name: firstName, last_name: lastName, email, phone, date_of_birth: dateOfBirth || null, sex: sex || null, ethnicity: ethnicity || null })
       .eq("user_id", userId);
 
     if (error) {
