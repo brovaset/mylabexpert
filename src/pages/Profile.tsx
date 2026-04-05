@@ -181,6 +181,49 @@ const Profile = () => {
                 <Input id="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name" maxLength={50} />
               </div>
             </div>
+
+            {/* Demographic Info */}
+            <div className="border-t pt-6 mt-6">
+              <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Demographic Information</h2>
+              <p className="text-xs text-muted-foreground mb-4">Used to provide age/sex/ethnicity-adjusted lab result comparisons.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="dob">Date of Birth</Label>
+                  <Input id="dob" type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="sex">Biological Sex</Label>
+                  <Select value={sex} onValueChange={setSex}>
+                    <SelectTrigger id="sex">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2 mt-4">
+                <Label htmlFor="ethnicity">Ethnicity</Label>
+                <Select value={ethnicity} onValueChange={setEthnicity}>
+                  <SelectTrigger id="ethnicity">
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="white">White / Caucasian</SelectItem>
+                    <SelectItem value="black">Black / African American</SelectItem>
+                    <SelectItem value="hispanic">Hispanic / Latino</SelectItem>
+                    <SelectItem value="asian">Asian</SelectItem>
+                    <SelectItem value="native_american">Native American / Alaska Native</SelectItem>
+                    <SelectItem value="pacific_islander">Native Hawaiian / Pacific Islander</SelectItem>
+                    <SelectItem value="middle_eastern">Middle Eastern / North African</SelectItem>
+                    <SelectItem value="mixed">Mixed / Multi-ethnic</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" maxLength={255} />
