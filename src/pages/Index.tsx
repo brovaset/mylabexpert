@@ -26,21 +26,48 @@ const steps = [
 const Index = () => {
   const navigate = useNavigate();
 
+  const [session, setSession] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    setSession(null);
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
         <h2 className="text-xl font-bold text-primary font-heading">MyLE <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></h2>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
-            Profile
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
-            My History
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
-            Sign In
-          </Button>
+          {session ? (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
+                Profile
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
+                My History
+              </Button>
+              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                <LogOut className="w-4 h-4 mr-1" /> Sign Out
+              </Button>
+            </>
+          ) : (
+            <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
+              Sign In
+            </Button>
+          )}
         </div>
       </header>
 
