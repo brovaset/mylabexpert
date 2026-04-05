@@ -128,7 +128,16 @@ serve(async (req) => {
     const isImage = ALLOWED_IMAGE_TYPES.has(mimeType) || mimeType === "application/pdf";
     const isText = mimeType === "text/plain" || mimeType === "text/csv";
 
-    const systemPrompt = `You are an expert clinical laboratory scientist with deep knowledge of pathology, hematology, clinical chemistry, immunology, and microbiology. Your task is to accurately extract and interpret lab test results from a patient's report.
+    // Build demographic context string
+    const demoParts: string[] = [];
+    if (demographicAge) demoParts.push(`Age: ${demographicAge} years`);
+    if (demographicSex) demoParts.push(`Biological sex: ${demographicSex}`);
+    if (demographicEthnicity) demoParts.push(`Ethnicity: ${demographicEthnicity}`);
+    const demographicContext = demoParts.length > 0
+      ? `\n\n## Patient Demographics\n${demoParts.join(", ")}\n\nIMPORTANT: Use these demographics to provide DEMOGRAPHICALLY-ADJUSTED interpretations. Many lab values have different reference ranges based on age, sex, and ethnicity. For example:\n- Hemoglobin/hematocrit ranges differ by sex\n- eGFR calculations are adjusted by age and ethnicity\n- Alkaline phosphatase is higher in children/adolescents\n- PSA reference ranges vary by age\n- Creatinine ranges differ by sex and muscle mass\n- Cholesterol risk thresholds vary by age\n- Iron/ferritin ranges differ by sex and age\nWhen the patient's demographic-specific range differs from the general range on the report, mention BOTH and explain the difference. For example: "While the lab's general range is X-Y, for a [age]-year-old [sex], a more appropriate range would be A-B."`
+      : "";
+
+    const systemPrompt = `You are an expert clinical laboratory scientist with deep knowledge of pathology, hematology, clinical chemistry, immunology, and microbiology. Your task is to accurately extract and interpret lab test results from a patient's report.${demographicContext}
 
 ## Extraction Rules
 - Extract the EXACT value, unit, and reference range as printed on the report. Do NOT infer or modify them.
@@ -150,7 +159,7 @@ serve(async (req) => {
 - Do NOT minimize genuinely concerning results — be honest but not alarming.
 - Do NOT use medical jargon without immediately explaining it (e.g., "hemoglobin (the protein that carries oxygen in your blood)").
 - For critical values (e.g., glucose >400, potassium >6.0, sodium <120), add urgency: "This result needs prompt medical attention."
-
+${demoParts.length > 0 ? "- When demographic-specific ranges differ from the report's general range, note this in the explanation.\n" : ""}
 ## Common Accuracy Pitfalls to Avoid
 - Cholesterol: Total <200 is desirable, 200-239 is borderline high, ≥240 is high. LDL <100 is optimal.
 - HbA1c: <5.7% normal, 5.7-6.4% prediabetes, ≥6.5% diabetes.
