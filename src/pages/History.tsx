@@ -81,10 +81,11 @@ const History = () => {
 
     setRawResults(resultsData || []);
 
-    const mapped: UploadWithResults[] = (uploadsData || []).map((u) => ({
+    const mapped: UploadWithResults[] = (uploadsData || []).map((u: any) => ({
       id: u.id,
       file_name: u.file_name,
       created_at: u.created_at,
+      doctor_questions: u.doctor_questions || [],
       results: (resultsData || [])
         .filter((r) => r.upload_id === u.id)
         .map((r) => ({

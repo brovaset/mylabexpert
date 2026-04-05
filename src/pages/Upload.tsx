@@ -150,7 +150,11 @@ const UploadPage = () => {
     try {
       const { data: upload, error: uploadError } = await supabase
         .from("lab_uploads")
-        .insert({ user_id: session.user.id, file_name: file.name })
+        .insert({
+          user_id: session.user.id,
+          file_name: file.name,
+          doctor_questions: doctorQuestions,
+        } as any)
         .select()
         .single();
 
