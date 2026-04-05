@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Camera, Loader2, Save, User } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, LogOut, Save, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -186,6 +186,12 @@ const Profile = () => {
             <Button onClick={handleSave} disabled={saving} className="w-full rounded-full gap-2 mt-4">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Profile
+            </Button>
+          </div>
+
+          <div className="border-t mt-12 pt-8">
+            <Button variant="outline" className="w-full rounded-full gap-2 text-destructive hover:text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate("/"); }}>
+              <LogOut className="w-4 h-4" /> Sign Out
             </Button>
           </div>
         </motion.div>

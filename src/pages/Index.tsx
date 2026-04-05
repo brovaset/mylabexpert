@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Upload, Brain, FileText, ArrowRight, LogOut } from "lucide-react";
+import { Upload, Brain, FileText, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,23 +27,16 @@ const Index = () => {
   const navigate = useNavigate();
 
   const [session, setSession] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      setLoading(false);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
     });
     return () => subscription.unsubscribe();
   }, []);
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setSession(null);
-  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -58,9 +51,6 @@ const Index = () => {
               </Button>
               <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
                 My Profile
-              </Button>
-              <Button variant="ghost" size="sm" onClick={handleSignOut}>
-                <LogOut className="w-4 h-4 mr-1" /> Sign Out
               </Button>
             </>
           ) : (
