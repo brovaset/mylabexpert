@@ -119,7 +119,7 @@ serve(async (req) => {
             type: "function",
             function: {
               name: "return_lab_results",
-              description: "Return the extracted lab test results in structured format",
+              description: "Return the extracted lab test results and personalized doctor questions in structured format",
               parameters: {
                 type: "object",
                 properties: {
@@ -148,8 +148,16 @@ serve(async (req) => {
                       additionalProperties: false,
                     },
                   },
+                  doctor_questions: {
+                    type: "array",
+                    description: "3-5 specific, high-value questions the patient should ask their doctor based on the lab results. Focus on: why values changed, how results affect current health, what next diagnostic steps are, and lifestyle modifications. Make questions conversational and personalized to the actual values found. Only generate questions if there are abnormal or borderline results.",
+                    items: {
+                      type: "string",
+                      description: "A specific question referencing actual test values and findings",
+                    },
+                  },
                 },
-                required: ["results"],
+                required: ["results", "doctor_questions"],
                 additionalProperties: false,
               },
             },
