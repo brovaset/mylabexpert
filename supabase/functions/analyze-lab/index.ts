@@ -91,6 +91,9 @@ serve(async (req) => {
     // --- Extract and validate file ---
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
+    const demographicAge = formData.get("age") as string | null;
+    const demographicSex = formData.get("sex") as string | null;
+    const demographicEthnicity = formData.get("ethnicity") as string | null;
     if (!file) {
       return jsonResponse({ error: "No file provided" }, 400);
     }
