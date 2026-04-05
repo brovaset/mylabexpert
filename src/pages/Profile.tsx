@@ -194,7 +194,6 @@ const Profile = () => {
               <LogOut className="w-4 h-4" /> Sign Out
             </Button>
           </div>
-          </div>
         </motion.div>
       </main>
     </div>
