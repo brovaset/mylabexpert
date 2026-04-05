@@ -53,11 +53,11 @@ const Index = () => {
         <div className="flex items-center gap-2">
           {session ? (
             <>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
-                Profile
-              </Button>
               <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
                 My History
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
+                Profile
               </Button>
               <Button variant="ghost" size="sm" onClick={handleSignOut}>
                 <LogOut className="w-4 h-4 mr-1" /> Sign Out
