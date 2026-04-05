@@ -70,7 +70,7 @@ const Index = () => {
       {/* Header */}
       <header className="px-4 sm:px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
         <h2 className="text-xl font-bold text-primary font-heading shrink-0">MyLE <span className="text-sm font-normal text-muted-foreground hidden sm:inline">My Lab Expert</span></h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           {session ? (
             <>
               <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
