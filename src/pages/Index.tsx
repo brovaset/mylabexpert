@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
