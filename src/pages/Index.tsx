@@ -73,9 +73,11 @@ const Index = () => {
             Understand your lab results,{" "}
             <span className="text-primary">simply.</span>
           </h1>
-          <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto">
-            Upload your lab report and get instant, easy-to-read explanations of
-            every test value — no medical degree required.
+          <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
+            Upload a photo or PDF of your lab report and get instant,
+            plain-language explanations for every test value. See what's normal,
+            high, or low — track trends over time, compare past results, and get
+            suggested questions to ask your doctor. No medical degree required.
           </p>
           <Button
             size="lg"
