@@ -1,9 +1,12 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload as UploadIcon, FileImage, X, Loader2, ArrowLeft } from "lucide-react";
+import { Upload as UploadIcon, FileImage, X, Loader2, ArrowLeft, Save, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
+import type { Session } from "@supabase/supabase-js";
 
 export interface LabResult {
   testName: string;
@@ -14,7 +17,6 @@ export interface LabResult {
   explanation: string;
 }
 
-// Demo results for now (will be replaced by AI edge function)
 const demoResults: LabResult[] = [
   {
     testName: "Glucose (Fasting)",
@@ -56,16 +58,27 @@ const demoResults: LabResult[] = [
 
 const UploadPage = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const [results, setResults] = useState<LabResult[] | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => setSession(session));
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleFile = useCallback((f: File) => {
     const validTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
     if (!validTypes.includes(f.type)) return;
     setFile(f);
     setResults(null);
+    setIsSaved(false);
   }, []);
 
   const handleDrop = useCallback(
@@ -80,15 +93,62 @@ const UploadPage = () => {
   const handleAnalyze = async () => {
     if (!file) return;
     setIsAnalyzing(true);
-    // Simulate AI analysis (will be replaced by edge function call)
     await new Promise((r) => setTimeout(r, 2500));
     setResults(demoResults);
     setIsAnalyzing(false);
   };
 
+  const handleSave = async () => {
+    if (!results || !file) return;
+
+    if (!session) {
+      toast({
+        title: "Sign in to save",
+        description: "Create an account to save and track your results over time.",
+      });
+      navigate("/auth");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // Create upload record
+      const { data: upload, error: uploadError } = await supabase
+        .from("lab_uploads")
+        .insert({ user_id: session.user.id, file_name: file.name })
+        .select()
+        .single();
+
+      if (uploadError) throw uploadError;
+
+      // Insert all results
+      const resultRows = results.map((r) => ({
+        upload_id: upload.id,
+        user_id: session.user.id,
+        test_name: r.testName,
+        value: r.value,
+        unit: r.unit,
+        normal_range: r.normalRange,
+        status: r.status,
+        explanation: r.explanation,
+      }));
+
+      const { error: resultsError } = await supabase.from("lab_results").insert(resultRows);
+      if (resultsError) throw resultsError;
+
+      setIsSaved(true);
+      toast({ title: "Saved!", description: "Your results have been saved to your history." });
+    } catch (error: any) {
+      toast({ title: "Error saving", description: error.message, variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const resetUpload = () => {
     setFile(null);
     setResults(null);
+    setIsSaved(false);
   };
 
   return (
@@ -112,23 +172,14 @@ const UploadPage = () => {
           Upload a photo or PDF of your lab report and we'll explain it for you.
         </p>
 
-        {/* Upload Zone */}
         {!results && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
+              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               className={`relative border-2 border-dashed rounded-2xl p-12 text-center transition-colors cursor-pointer ${
-                isDragging
-                  ? "border-primary bg-primary/5"
-                  : "border-border hover:border-primary/50"
+                isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
               }`}
               onClick={() => document.getElementById("file-input")?.click()}
             >
@@ -137,99 +188,74 @@ const UploadPage = () => {
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png,.webp"
                 className="hidden"
-                onChange={(e) => {
-                  if (e.target.files?.[0]) handleFile(e.target.files[0]);
-                }}
+                onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); }}
               />
               {file ? (
                 <div className="flex items-center justify-center gap-3">
                   <FileImage className="w-8 h-8 text-primary" />
                   <div className="text-left">
                     <p className="font-semibold text-foreground">{file.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {(file.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
+                    <p className="text-sm text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                   </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      resetUpload();
-                    }}
-                    className="ml-4 p-1 rounded-full hover:bg-muted"
-                  >
+                  <button onClick={(e) => { e.stopPropagation(); resetUpload(); }} className="ml-4 p-1 rounded-full hover:bg-muted">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
                 <>
                   <UploadIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="font-semibold text-foreground mb-1">
-                    Drag & drop your file here
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    or click to browse · PDF, JPG, PNG
-                  </p>
+                  <p className="font-semibold text-foreground mb-1">Drag & drop your file here</p>
+                  <p className="text-sm text-muted-foreground">or click to browse · PDF, JPG, PNG</p>
                 </>
               )}
             </div>
 
             {file && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="mt-6 flex justify-center"
-              >
-                <Button
-                  size="lg"
-                  className="rounded-full px-8"
-                  onClick={handleAnalyze}
-                  disabled={isAnalyzing}
-                >
-                  {isAnalyzing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Analyzing...
-                    </>
-                  ) : (
-                    "Analyze My Results"
-                  )}
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 flex justify-center">
+                <Button size="lg" className="rounded-full px-8" onClick={handleAnalyze} disabled={isAnalyzing}>
+                  {isAnalyzing ? (<><Loader2 className="w-4 h-4 animate-spin" />Analyzing...</>) : "Analyze My Results"}
                 </Button>
               </motion.div>
             )}
           </motion.div>
         )}
 
-        {/* Results */}
         <AnimatePresence>
           {results && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-4"
-            >
-              <div className="flex items-center justify-between mb-6">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+              <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
                 <h2 className="text-xl font-bold font-heading">Your Results</h2>
-                <Button variant="outline" size="sm" onClick={resetUpload}>
-                  Upload Another
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={isSaved ? "secondary" : "default"}
+                    size="sm"
+                    className="rounded-full"
+                    onClick={handleSave}
+                    disabled={isSaving || isSaved}
+                  >
+                    {isSaving ? (
+                      <><Loader2 className="w-4 h-4 animate-spin" />Saving...</>
+                    ) : isSaved ? (
+                      <><Check className="w-4 h-4" />Saved</>
+                    ) : (
+                      <><Save className="w-4 h-4" />{session ? "Save to History" : "Sign in to Save"}</>
+                    )}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={resetUpload}>
+                    Upload Another
+                  </Button>
+                </div>
               </div>
 
               {results.map((result, i) => (
-                <motion.div
-                  key={result.testName}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                >
+                <motion.div key={result.testName} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
                   <LabResultCard result={result} />
                 </motion.div>
               ))}
 
               <div className="mt-8 p-4 rounded-xl bg-secondary/50 border">
                 <p className="text-xs text-muted-foreground">
-                  ⚕️ <strong>Disclaimer:</strong> These explanations are
-                  AI-generated for educational purposes only. Always consult a
-                  qualified healthcare provider for medical advice.
+                  ⚕️ <strong>Disclaimer:</strong> These explanations are AI-generated for educational purposes only. Always consult a qualified healthcare provider for medical advice.
                 </p>
               </div>
             </motion.div>
