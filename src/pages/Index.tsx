@@ -28,7 +28,7 @@ const Index = () => {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
-        <h2 className="text-xl font-bold text-primary font-heading">MyLE</h2>
+        <h2 className="text-xl font-bold text-primary font-heading">MyLE <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></h2>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
             My History
