@@ -160,9 +160,6 @@ const History = () => {
           <ArrowLeft className="w-4 h-4" />
           <span className="text-xl font-bold text-primary font-heading">MyLE <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></span>
         </button>
-        <Button variant="ghost" size="sm" onClick={handleSignOut}>
-          <LogOut className="w-4 h-4 mr-1" /> Sign Out
-        </Button>
       </header>
 
       <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
