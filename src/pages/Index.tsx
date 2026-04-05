@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Upload, Brain, FileText, ArrowRight } from "lucide-react";
+import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +19,17 @@ const steps = [
   {
     icon: FileText,
     title: "Understand",
-    description: "Get clear, plain-language explanations you can act on",
+    description: "Get clear, plain-language explanations with normal vs. abnormal flags",
+  },
+  {
+    icon: Stethoscope,
+    title: "Ask Your Doctor",
+    description: "Get suggested questions to bring to your next appointment",
+  },
+  {
+    icon: TrendingUp,
+    title: "Track Trends",
+    description: "Compare results over time and see how your values change",
   },
 ];
 
