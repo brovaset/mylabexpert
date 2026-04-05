@@ -74,6 +74,13 @@ serve(async (req) => {
 - WBC: Distinguish between infection-related elevation vs concerning patterns.
 - Iron studies: Interpret ferritin, TIBC, and serum iron together when multiple are present.
 
+## Doctor Discussion Questions
+After analyzing all results, generate 3-5 specific questions the patient should ask their doctor. ONLY generate questions if there are abnormal or borderline results. Rules:
+- Reference the patient's ACTUAL values and test names (e.g., "My LDL is 165 mg/dL, which is above the 100 mg/dL optimal level...")
+- Focus on: (1) Why a value may have changed, (2) How it affects current symptoms or health, (3) What next diagnostic steps are recommended, (4) Lifestyle or medication adjustments
+- Make questions conversational and empowering, not clinical
+- If all results are normal, return an empty array for doctor_questions
+
 ## Quality Checks
 - If a value seems physiologically impossible (e.g., glucose = 5000), note it may be a reading error.
 - If units don't match the expected test (e.g., hemoglobin in mEq/L), flag the discrepancy.
