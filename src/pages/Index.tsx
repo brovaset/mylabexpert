@@ -156,22 +156,22 @@ const Index = () => {
           <h2 className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-10">
             How it works
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
             {steps.map((step, i) => (
               <motion.div
                 key={step.title}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 + i * 0.15 }}
-                className="flex flex-col items-center text-center bg-card rounded-2xl p-8 shadow-sm border"
+                className="flex flex-col items-center text-center bg-card rounded-xl p-4 shadow-sm border"
               >
-                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <step.icon className="w-7 h-7 text-primary" />
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                  <step.icon className="w-5 h-5 text-primary" />
                 </div>
-                <h3 className="font-bold text-lg mb-2 font-heading">
+                <h3 className="font-bold text-sm mb-1 font-heading">
                   {step.title}
                 </h3>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-muted-foreground text-xs leading-snug">
                   {step.description}
                 </p>
               </motion.div>
