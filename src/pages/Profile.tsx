@@ -48,6 +48,9 @@ const Profile = () => {
         setLastName(data.last_name || "");
         setEmail(data.email || "");
         setPhone(data.phone || "");
+        setDateOfBirth(data.date_of_birth || "");
+        setSex(data.sex || "");
+        setEthnicity(data.ethnicity || "");
         setAvatarUrl(data.avatar_url);
       }
       setLoading(false);
