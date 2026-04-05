@@ -37,9 +37,21 @@ const UploadPage = () => {
   }, []);
 
   const handleFile = useCallback((f: File) => {
-    const validTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-    if (!validTypes.includes(f.type)) {
-      toast({ title: "Invalid file", description: "Please upload a PDF, JPG, PNG, or WebP file.", variant: "destructive" });
+    const imageTypes = [
+      "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp",
+      "image/tiff", "image/svg+xml", "image/heic", "image/heif", "image/avif",
+    ];
+    const docTypes = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/plain", "text/csv",
+    ];
+    const allValid = [...imageTypes, ...docTypes];
+    if (!allValid.includes(f.type) && !f.name.match(/\.(heic|heif|jfif|tif|tiff|bmp|avif|doc|docx|xls|xlsx|csv|txt)$/i)) {
+      toast({ title: "Unsupported file", description: "Please upload an image, PDF, Word, Excel, or text file.", variant: "destructive" });
       return;
     }
     if (f.size > 20 * 1024 * 1024) {
@@ -239,7 +251,7 @@ const UploadPage = () => {
               <input
                 id="file-input"
                 type="file"
-                accept=".pdf,.jpg,.jpeg,.png,.webp"
+                accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tiff,.tif,.heic,.heif,.avif,.doc,.docx,.xls,.xlsx,.csv,.txt"
                 className="hidden"
                 onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); }}
               />
@@ -258,7 +270,7 @@ const UploadPage = () => {
                 <>
                   <UploadIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <p className="font-semibold text-foreground mb-1">Drag & drop your file here</p>
-                  <p className="text-sm text-muted-foreground">or click to browse · PDF, JPG, PNG</p>
+                  <p className="text-sm text-muted-foreground">or click to browse · Images, PDF, Word, Excel, CSV</p>
                 </>
               )}
             </div>
