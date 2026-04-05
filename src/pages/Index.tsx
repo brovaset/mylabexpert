@@ -27,7 +27,6 @@ const Index = () => {
   const navigate = useNavigate();
 
   const [session, setSession] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
