@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
 import TrendChart from "@/components/TrendChart";
 import ChangesSummary, { computeChanges } from "@/components/ChangesSummary";
+import DoctorQuestionsCard from "@/components/DoctorQuestionsCard";
 import type { LabResult } from "@/pages/Upload";
 
 interface UploadWithResults {
@@ -15,6 +16,7 @@ interface UploadWithResults {
   file_name: string;
   created_at: string;
   results: LabResult[];
+  doctor_questions: string[];
 }
 
 interface TrendItem {
