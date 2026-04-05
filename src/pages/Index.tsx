@@ -1,16 +1,110 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { motion } from "framer-motion";
+import { Upload, Brain, FileText, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+const steps = [
+  {
+    icon: Upload,
+    title: "Upload",
+    description: "Take a photo or upload a PDF of your lab results",
+  },
+  {
+    icon: Brain,
+    title: "AI Analyzes",
+    description: "Our AI reads and interprets every value for you",
+  },
+  {
+    icon: FileText,
+    title: "Understand",
+    description: "Get clear, plain-language explanations you can act on",
+  },
+];
+
+const Index = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="min-h-screen flex flex-col">
+      {/* Header */}
+      <header className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
+        <h2 className="text-xl font-bold text-primary font-heading">MyLE</h2>
+        <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
+          Sign In
+        </Button>
+      </header>
+
+      {/* Hero */}
+      <main className="flex-1 flex flex-col items-center justify-center px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center max-w-2xl mx-auto mb-16"
+        >
+          <h1 className="text-4xl md:text-5xl font-extrabold font-heading text-foreground mb-4 leading-tight">
+            Understand your lab results,{" "}
+            <span className="text-primary">simply.</span>
+          </h1>
+          <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto">
+            Upload your lab report and get instant, easy-to-read explanations of
+            every test value — no medical degree required.
+          </p>
+          <Button
+            size="lg"
+            className="rounded-full px-8 py-6 text-base font-semibold gap-2"
+            onClick={() => navigate("/upload")}
+          >
+            Upload Your Lab Results
+            <ArrowRight className="w-5 h-5" />
+          </Button>
+        </motion.div>
+
+        {/* How it works */}
+        <motion.section
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="w-full max-w-4xl mx-auto mb-20"
+        >
+          <h2 className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-10">
+            How it works
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {steps.map((step, i) => (
+              <motion.div
+                key={step.title}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 + i * 0.15 }}
+                className="flex flex-col items-center text-center bg-card rounded-2xl p-8 shadow-sm border"
+              >
+                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                  <step.icon className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="font-bold text-lg mb-2 font-heading">
+                  {step.title}
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  {step.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </motion.section>
+      </main>
+
+      {/* Disclaimer */}
+      <footer className="px-6 py-6 text-center border-t">
+        <p className="text-xs text-muted-foreground max-w-2xl mx-auto">
+          ⚕️ <strong>Medical Disclaimer:</strong> My Lab Expert provides
+          AI-generated explanations for educational purposes only. It is not a
+          substitute for professional medical advice, diagnosis, or treatment.
+          Always consult your doctor or qualified healthcare provider.
+        </p>
+      </footer>
     </div>
   );
 };
-
-const Index = PlaceholderIndex;
 
 export default Index;
