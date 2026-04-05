@@ -8,6 +8,7 @@ import Upload from "./pages/Upload";
 import Auth from "./pages/Auth";
 import History from "./pages/History";
 import ResetPassword from "./pages/ResetPassword";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
