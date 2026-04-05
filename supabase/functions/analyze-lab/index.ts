@@ -144,7 +144,7 @@ serve(async (req) => {
                           description: "high = value clearly readable and interpretation certain, medium = value readable but context may affect interpretation, low = value partially obscured or unusual",
                         },
                       },
-                      required: ["test_name", "value", "unit", "normal_range", "status", "explanation"],
+                      required: ["test_name", "value", "unit", "normal_range", "status", "explanation", "confidence"],
                       additionalProperties: false,
                     },
                   },
