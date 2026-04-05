@@ -37,6 +37,7 @@ const Index = () => {
   const navigate = useNavigate();
 
   const [session, setSession] = useState<any>(null);
+  const [showProfileBanner, setShowProfileBanner] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -47,6 +48,22 @@ const Index = () => {
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!session) { setShowProfileBanner(false); return; }
+    supabase
+      .from("profiles")
+      .select("date_of_birth, sex, ethnicity")
+      .eq("user_id", session.user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity)) {
+          setShowProfileBanner(true);
+        } else {
+          setShowProfileBanner(false);
+        }
+      });
+  }, [session]);
 
   return (
     <div className="min-h-screen flex flex-col">
