@@ -58,12 +58,32 @@ const Profile = () => {
     load();
   }, [navigate]);
 
+  const validateDateOfBirth = (dob: string): string | null => {
+    if (!dob) return null;
+    const date = new Date(dob);
+    if (isNaN(date.getTime())) return "Invalid date.";
+    const today = new Date();
+    if (date > today) return "Date of birth cannot be in the future.";
+    const age = (today.getTime() - date.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+    if (age > 130) return "Please enter a valid date of birth.";
+    if (age < 0) return "Date of birth cannot be in the future.";
+    return null;
+  };
+
   const handleSave = async () => {
     if (!userId) return;
+
+    const dobError = validateDateOfBirth(dateOfBirth);
+    if (dobError) {
+      toast({ title: "Invalid date of birth", description: dobError, variant: "destructive" });
+      return;
+    }
+
     setSaving(true);
+    const sanitizedDob = dateOfBirth ? dateOfBirth.replace(/[^0-9-]/g, "").slice(0, 10) : null;
     const { error } = await supabase
       .from("profiles")
-      .update({ first_name: firstName, last_name: lastName, email, phone, date_of_birth: dateOfBirth || null, sex: sex || null, ethnicity: ethnicity || null })
+      .update({ first_name: firstName, last_name: lastName, email, phone, date_of_birth: sanitizedDob, sex: sex || null, ethnicity: ethnicity || null })
       .eq("user_id", userId);
 
     if (error) {
