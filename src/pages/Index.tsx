@@ -74,9 +74,9 @@ const Index = () => {
             <span className="text-primary">simply.</span>
           </h1>
           <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto">
-            Upload your lab report, get plain-language explanations, track
-            trends over time, and get questions to ask your doctor — no medical
-            degree required.
+            Upload your lab report, get plain-language explanations, get
+            questions to ask your doctor, and track trends over time — no
+            medical degree required.
           </p>
           <Button
             size="lg"
