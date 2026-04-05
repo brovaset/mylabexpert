@@ -270,7 +270,7 @@ const UploadPage = () => {
                 <>
                   <UploadIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <p className="font-semibold text-foreground mb-1">Drag & drop your file here</p>
-                  <p className="text-sm text-muted-foreground">or click to browse · PDF, JPG, PNG</p>
+                  <p className="text-sm text-muted-foreground">or click to browse · Images, PDF, Word, Excel, CSV</p>
                 </>
               )}
             </div>
