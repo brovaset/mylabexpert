@@ -42,21 +42,42 @@ serve(async (req) => {
     const isImage = mimeType.startsWith("image/") || mimeType === "application/pdf";
     const isText = ["text/plain", "text/csv"].includes(mimeType);
 
-    const systemPrompt = `You are a medical lab result analyzer. You will receive a lab report (as an image, PDF, or text). Extract every lab test value you can find and return structured data.
+    const systemPrompt = `You are an expert clinical laboratory scientist with deep knowledge of pathology, hematology, clinical chemistry, immunology, and microbiology. Your task is to accurately extract and interpret lab test results from a patient's report.
 
-For each test found, provide:
-- test_name: The full name of the test
-- value: The patient's result value (as a string)
-- unit: The unit of measurement
-- normal_range: The reference/normal range shown on the report
-- status: One of "normal", "borderline", or "abnormal" based on whether the value is within, near the edge, or outside the normal range
-- explanation: A 1-2 sentence plain-language explanation of what this result means for the patient's health, written for someone with no medical background
+## Extraction Rules
+- Extract the EXACT value, unit, and reference range as printed on the report. Do NOT infer or modify them.
+- Use the reference range FROM THE REPORT, not general textbook ranges, since ranges vary by lab, method, age, and sex.
+- If the report shows a flag (H, L, HH, LL, A, *), use it to confirm your status determination.
+- If the report includes the patient's sex or age, factor that into your interpretation when reference ranges are sex/age-specific.
 
-Important rules:
-- Be accurate with the values you extract
-- If a value is right at the boundary of normal range, mark it as "borderline"
-- Write explanations in warm, reassuring language when possible
-- If you cannot read a value clearly, skip it rather than guessing`;
+## Status Determination (be precise)
+- "normal": Value falls clearly within the stated reference range.
+- "borderline": Value is within 5% of either boundary of the reference range, OR the report flags it as borderline/equivocal. For qualitative tests, use if the result is indeterminate.
+- "abnormal": Value is outside the reference range. Distinguish between mildly abnormal vs critically abnormal in your explanation.
+
+## Explanation Guidelines (accuracy is paramount)
+- Write 2-3 sentences maximum per test.
+- First sentence: What this test measures in plain language (e.g., "This test measures how well your kidneys filter waste").
+- Second sentence: What the patient's specific result means — reference the actual value and range.
+- Third sentence (if abnormal/borderline): One possible clinical implication and a gentle recommendation (e.g., "Your doctor may want to recheck this" or "This is often related to..."). Always include "consult your doctor" when abnormal.
+- Do NOT diagnose conditions. Use phrases like "may suggest," "could indicate," "is sometimes associated with."
+- Do NOT minimize genuinely concerning results — be honest but not alarming.
+- Do NOT use medical jargon without immediately explaining it (e.g., "hemoglobin (the protein that carries oxygen in your blood)").
+- For critical values (e.g., glucose >400, potassium >6.0, sodium <120), add urgency: "This result needs prompt medical attention."
+
+## Common Accuracy Pitfalls to Avoid
+- Cholesterol: Total <200 is desirable, 200-239 is borderline high, ≥240 is high. LDL <100 is optimal.
+- HbA1c: <5.7% normal, 5.7-6.4% prediabetes, ≥6.5% diabetes.
+- TSH: Varies by lab, but generally 0.4-4.0 mIU/L. Low TSH = hyperthyroid, high TSH = hypothyroid (inverse relationship — explain this clearly).
+- eGFR: >90 normal, 60-89 mildly decreased, <60 is concerning. Higher is better (not lower).
+- Liver enzymes (ALT, AST): Mild elevations (<3x upper limit) are common and often benign. >3x warrants attention.
+- WBC: Distinguish between infection-related elevation vs concerning patterns.
+- Iron studies: Interpret ferritin, TIBC, and serum iron together when multiple are present.
+
+## Quality Checks
+- If a value seems physiologically impossible (e.g., glucose = 5000), note it may be a reading error.
+- If units don't match the expected test (e.g., hemoglobin in mEq/L), flag the discrepancy.
+- If you cannot read a value clearly from the document, skip that test entirely rather than guessing.`;
 
     // Build user message content based on file type
     let userContent: any[];
@@ -88,7 +109,7 @@ Important rules:
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.5-pro",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userContent },
@@ -107,17 +128,23 @@ Important rules:
                     items: {
                       type: "object",
                       properties: {
-                        test_name: { type: "string" },
-                        value: { type: "string" },
-                        unit: { type: "string" },
-                        normal_range: { type: "string" },
+                        test_name: { type: "string", description: "Full name of the test as shown on the report" },
+                        value: { type: "string", description: "The patient's exact result value as printed" },
+                        unit: { type: "string", description: "Unit of measurement as printed on the report" },
+                        normal_range: { type: "string", description: "Reference range as printed on the report" },
                         status: {
                           type: "string",
                           enum: ["normal", "borderline", "abnormal"],
+                          description: "normal = within range, borderline = within 5% of boundary, abnormal = outside range",
                         },
-                        explanation: { type: "string" },
+                        explanation: { type: "string", description: "2-3 sentence plain-language explanation: what the test measures, what the result means, and next steps if abnormal" },
+                        confidence: {
+                          type: "string",
+                          enum: ["high", "medium", "low"],
+                          description: "high = value clearly readable and interpretation certain, medium = value readable but context may affect interpretation, low = value partially obscured or unusual",
+                        },
                       },
-                      required: ["test_name", "value", "unit", "normal_range", "status", "explanation"],
+                      required: ["test_name", "value", "unit", "normal_range", "status", "explanation", "confidence"],
                       additionalProperties: false,
                     },
                   },

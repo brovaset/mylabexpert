@@ -1,3 +1,4 @@
+import { AlertCircle, Info } from "lucide-react";
 import type { LabResult } from "@/pages/Upload";
 
 const statusConfig = {
@@ -21,8 +22,16 @@ const statusConfig = {
   },
 };
 
+const confidenceConfig = {
+  high: { label: "High confidence", icon: null },
+  medium: { label: "Medium confidence", icon: Info },
+  low: { label: "Low confidence — verify with your doctor", icon: AlertCircle },
+};
+
 const LabResultCard = ({ result }: { result: LabResult }) => {
   const config = statusConfig[result.status];
+  const confidence = result.confidence || "high";
+  const confConfig = confidenceConfig[confidence];
 
   return (
     <div className="bg-card rounded-2xl border p-5 shadow-sm">
@@ -54,6 +63,13 @@ const LabResultCard = ({ result }: { result: LabResult }) => {
       <p className="text-sm text-muted-foreground leading-relaxed">
         {result.explanation}
       </p>
+
+      {confidence !== "high" && (
+        <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+          {confConfig.icon && <confConfig.icon className="w-3.5 h-3.5" />}
+          <span>{confConfig.label}</span>
+        </div>
+      )}
     </div>
   );
 };
