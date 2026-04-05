@@ -14,7 +14,77 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      lab_results: {
+        Row: {
+          created_at: string
+          explanation: string
+          id: string
+          normal_range: string
+          status: string
+          test_name: string
+          unit: string
+          upload_id: string
+          user_id: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          explanation: string
+          id?: string
+          normal_range: string
+          status: string
+          test_name: string
+          unit: string
+          upload_id: string
+          user_id: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          explanation?: string
+          id?: string
+          normal_range?: string
+          status?: string
+          test_name?: string
+          unit?: string
+          upload_id?: string
+          user_id?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lab_results_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "lab_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lab_uploads: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_path: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_path?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_path?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
