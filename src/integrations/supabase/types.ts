@@ -142,6 +142,50 @@ export type Database = {
         }
         Relationships: []
       }
+      visit_recaps: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          follow_up_tips: Json | null
+          general_notes: string
+          id: string
+          question_notes: Json
+          updated_at: string
+          upload_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          follow_up_tips?: Json | null
+          general_notes?: string
+          id?: string
+          question_notes?: Json
+          updated_at?: string
+          upload_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          follow_up_tips?: Json | null
+          general_notes?: string
+          id?: string
+          question_notes?: Json
+          updated_at?: string
+          upload_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_recaps_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "lab_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
