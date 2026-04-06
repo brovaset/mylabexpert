@@ -28,6 +28,8 @@ const App = () => (
           <Route path="/history" element={<History />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/visit-recap/:uploadId" element={<VisitRecap />} />
+          <Route path="/timeline" element={<HealthTimeline />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
