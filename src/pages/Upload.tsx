@@ -195,6 +195,7 @@ const UploadPage = () => {
       const { error: resultsError } = await supabase.from("lab_results").insert(resultRows);
       if (resultsError) throw resultsError;
 
+      setSavedUploadId(upload.id);
       setIsSaved(true);
       toast({ title: "Saved!", description: "Your results have been saved to your history." });
     } catch (error: any) {
