@@ -9,6 +9,8 @@ import Auth from "./pages/Auth";
 import History from "./pages/History";
 import ResetPassword from "./pages/ResetPassword";
 import Profile from "./pages/Profile";
+import VisitRecap from "./pages/VisitRecap";
+import HealthTimeline from "./pages/HealthTimeline";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
