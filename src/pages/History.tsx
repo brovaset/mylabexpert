@@ -191,8 +191,6 @@ const History = () => {
             >
               <MapPin className="w-4 h-4 mr-1" /> Health Journey
             </Button>
-              <BarChart3 className="w-4 h-4 mr-1" /> Track Changes
-            </Button>
           </div>
         )}
 
