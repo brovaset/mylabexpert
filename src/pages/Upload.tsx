@@ -355,6 +355,19 @@ const UploadPage = () => {
                 <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: results.length * 0.1 }}>
                   <DoctorQuestionsCard questions={doctorQuestions} />
                 </motion.div>
+               )}
+
+              {isSaved && savedUploadId && (
+                <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+                  <Button
+                    variant="secondary"
+                    className="w-full rounded-full gap-2"
+                    onClick={() => navigate(`/visit-recap/${savedUploadId}`)}
+                  >
+                    <Stethoscope className="w-4 h-4" />
+                    Record Visit Recap & Get Follow-Up Tips
+                  </Button>
+                </motion.div>
               )}
 
               <div className="mt-8 p-4 rounded-xl bg-secondary/50 border">
