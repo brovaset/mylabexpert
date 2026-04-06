@@ -69,7 +69,7 @@ const Index = () => {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="px-4 sm:px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
-        <h2 className="text-xl font-bold text-primary font-heading shrink-0">MyLE <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></h2>
+        <h2 className="text-xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></h2>
         <div className="flex items-center gap-1 sm:gap-2">
           {session ? (
             <>
@@ -185,7 +185,7 @@ const Index = () => {
         <div className="max-w-2xl mx-auto flex items-start gap-3 text-left">
           <span className="text-2xl leading-none mt-0.5">⚕️</span>
           <p className="text-sm text-foreground">
-            <strong className="text-destructive">Medical Disclaimer:</strong> My Lab Expert provides
+            <strong className="text-destructive">Medical Disclaimer:</strong> MyLEx provides
             AI-generated explanations for educational purposes only. It is not a
             substitute for professional medical advice, diagnosis, or treatment.
             Always consult your doctor or qualified healthcare provider.
