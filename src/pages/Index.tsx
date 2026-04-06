@@ -57,7 +57,7 @@ const Index = () => {
       .eq("user_id", session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity)) {
+        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity || !data.height_cm || !data.weight_kg || !data.daily_water_liters)) {
           setShowProfileBanner(true);
         } else {
           setShowProfileBanner(false);

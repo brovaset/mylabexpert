@@ -256,6 +256,27 @@ const Profile = () => {
                 </Select>
               </div>
             </div>
+
+            {/* Biometrics */}
+            <div className="border-t pt-6 mt-6">
+              <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Biometrics</h2>
+              <p className="text-xs text-muted-foreground mb-4">Helps provide more personalized health insights.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="height">Height (cm)</Label>
+                  <Input id="height" type="number" min="50" max="300" step="0.1" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} placeholder="e.g. 175" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="weight">Weight (kg)</Label>
+                  <Input id="weight" type="number" min="10" max="500" step="0.1" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} placeholder="e.g. 70" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="water">Daily Water (L)</Label>
+                  <Input id="water" type="number" min="0" max="20" step="0.1" value={dailyWaterLiters} onChange={(e) => setDailyWaterLiters(e.target.value)} placeholder="e.g. 2.5" />
+                </div>
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" maxLength={255} />
