@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3 } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3, Stethoscope, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -183,6 +183,14 @@ const History = () => {
             >
               <BarChart3 className="w-4 h-4 mr-1" /> Track Changes
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={() => navigate("/timeline")}
+            >
+              <MapPin className="w-4 h-4 mr-1" /> Health Journey
+            </Button>
           </div>
         )}
 
@@ -218,6 +226,14 @@ const History = () => {
                       <DoctorQuestionsCard questions={selectedData.doctor_questions} />
                     </motion.div>
                   )}
+                  <div className="mt-6">
+                    <Button
+                      className="rounded-full gap-2"
+                      onClick={() => navigate(`/visit-recap/${selectedData.id}`)}
+                    >
+                      <Stethoscope className="w-4 h-4" /> Visit Recap & Follow-Up Tips
+                    </Button>
+                  </div>
                 </div>
               </motion.div>
             ) : viewMode === "tracking" ? (

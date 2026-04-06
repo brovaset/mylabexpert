@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload as UploadIcon, FileImage, X, Loader2, ArrowLeft, Save, Check } from "lucide-react";
+import { Upload as UploadIcon, FileImage, X, Loader2, ArrowLeft, Save, Check, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,6 +32,7 @@ const UploadPage = () => {
   const [results, setResults] = useState<LabResult[] | null>(null);
   const [doctorQuestions, setDoctorQuestions] = useState<string[]>([]);
   const [session, setSession] = useState<Session | null>(null);
+  const [savedUploadId, setSavedUploadId] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
@@ -194,6 +195,7 @@ const UploadPage = () => {
       const { error: resultsError } = await supabase.from("lab_results").insert(resultRows);
       if (resultsError) throw resultsError;
 
+      setSavedUploadId(upload.id);
       setIsSaved(true);
       toast({ title: "Saved!", description: "Your results have been saved to your history." });
     } catch (error: any) {
@@ -207,6 +209,7 @@ const UploadPage = () => {
     setFile(null);
     setResults(null);
     setIsSaved(false);
+    setSavedUploadId(null);
   };
 
   return (
@@ -351,6 +354,19 @@ const UploadPage = () => {
               {doctorQuestions.length > 0 && (
                 <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: results.length * 0.1 }}>
                   <DoctorQuestionsCard questions={doctorQuestions} />
+                </motion.div>
+               )}
+
+              {isSaved && savedUploadId && (
+                <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+                  <Button
+                    variant="secondary"
+                    className="w-full rounded-full gap-2"
+                    onClick={() => navigate(`/visit-recap/${savedUploadId}`)}
+                  >
+                    <Stethoscope className="w-4 h-4" />
+                    Record Visit Recap & Get Follow-Up Tips
+                  </Button>
                 </motion.div>
               )}
 
