@@ -1,0 +1,171 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+function jsonResponse(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { lab_results, doctor_questions, question_notes, general_notes } = await req.json();
+
+    if (!lab_results || !Array.isArray(lab_results)) {
+      return jsonResponse({ error: "lab_results array is required" }, 400);
+    }
+
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    // Build context from lab results
+    const labSummary = lab_results
+      .map((r: any) => `- ${r.test_name}: ${r.value} ${r.unit} (range: ${r.normal_range}, status: ${r.status})`)
+      .join("\n");
+
+    // Build notes context
+    const notesSummary = (question_notes || [])
+      .filter((qn: any) => qn.answer?.trim())
+      .map((qn: any) => `Q: ${qn.question}\nDoctor said: ${qn.answer}`)
+      .join("\n\n");
+
+    const generalNotesText = general_notes?.trim() || "No additional notes provided.";
+
+    const systemPrompt = `You are a caring health coach and patient advocate. Based on a patient's lab results and notes from their doctor visit, generate a personalized "Care Plan Summary" with actionable follow-up tips.
+
+Be warm, encouraging, and specific. Reference the patient's actual values and what their doctor said.
+
+RULES:
+- Never diagnose or contradict the doctor's advice
+- Always frame suggestions as supporting the doctor's recommendations
+- Be specific and actionable, not vague
+- Include timeframes when relevant
+- Keep language simple and empowering`;
+
+    const userPrompt = `Here are the patient's lab results:
+${labSummary}
+
+${doctor_questions?.length ? `Original questions for the doctor:\n${doctor_questions.map((q: string, i: number) => `${i + 1}. ${q}`).join("\n")}` : ""}
+
+${notesSummary ? `What the doctor said:\n${notesSummary}` : "No specific responses to questions were recorded."}
+
+Additional patient notes: ${generalNotesText}
+
+Please generate a follow-up care plan.`;
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-pro",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        tools: [
+          {
+            type: "function",
+            function: {
+              name: "return_care_plan",
+              description: "Return the structured care plan with action items, lifestyle advice, and red flags",
+              parameters: {
+                type: "object",
+                properties: {
+                  summary: {
+                    type: "string",
+                    description: "A brief 1-2 sentence personalized summary of the visit outcome",
+                  },
+                  action_items: {
+                    type: "array",
+                    description: "Specific next steps for the patient, with timeframes",
+                    items: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string", description: "Short action title" },
+                        detail: { type: "string", description: "Explanation with specifics" },
+                        timeframe: { type: "string", description: "When to do this, e.g. 'Tomorrow morning', 'Within 2 weeks'" },
+                      },
+                      required: ["title", "detail", "timeframe"],
+                      additionalProperties: false,
+                    },
+                  },
+                  lifestyle_tips: {
+                    type: "array",
+                    description: "Practical lifestyle changes tied to doctor's advice and lab results",
+                    items: {
+                      type: "object",
+                      properties: {
+                        tip: { type: "string", description: "The lifestyle suggestion" },
+                        context: { type: "string", description: "Why this helps, referencing the lab results or doctor's advice" },
+                      },
+                      required: ["tip", "context"],
+                      additionalProperties: false,
+                    },
+                  },
+                  red_flags: {
+                    type: "array",
+                    description: "Symptoms or situations that should prompt contacting the doctor immediately",
+                    items: {
+                      type: "object",
+                      properties: {
+                        symptom: { type: "string", description: "What to watch for" },
+                        action: { type: "string", description: "What to do if this occurs" },
+                      },
+                      required: ["symptom", "action"],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                required: ["summary", "action_items", "lifestyle_tips", "red_flags"],
+                additionalProperties: false,
+              },
+            },
+          },
+        ],
+        tool_choice: { type: "function", function: { name: "return_care_plan" } },
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("AI gateway error:", response.status, errorText);
+      if (response.status === 429) {
+        return jsonResponse({ error: "Rate limit exceeded. Please try again in a moment." }, 429);
+      }
+      if (response.status === 402) {
+        return jsonResponse({ error: "AI credits exhausted. Please add funds." }, 402);
+      }
+      return jsonResponse({ error: "Failed to generate follow-up tips." }, 500);
+    }
+
+    const data = await response.json();
+    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
+
+    if (!toolCall?.function?.arguments) {
+      console.error("No tool call in response:", JSON.stringify(data));
+      return jsonResponse({ error: "Could not generate care plan. Please try again." }, 422);
+    }
+
+    const parsed = JSON.parse(toolCall.function.arguments);
+    return jsonResponse({ care_plan: parsed });
+  } catch (e) {
+    console.error("visit-followup error:", e);
+    return jsonResponse(
+      { error: e instanceof Error ? e.message : "Unknown error" },
+      500,
+    );
+  }
+});
