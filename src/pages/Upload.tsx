@@ -209,6 +209,7 @@ const UploadPage = () => {
     setFile(null);
     setResults(null);
     setIsSaved(false);
+    setSavedUploadId(null);
   };
 
   return (
