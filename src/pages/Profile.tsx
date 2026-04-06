@@ -27,6 +27,9 @@ const Profile = () => {
   const [sex, setSex] = useState("");
   const [ethnicity, setEthnicity] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [heightCm, setHeightCm] = useState("");
+  const [weightKg, setWeightKg] = useState("");
+  const [dailyWaterLiters, setDailyWaterLiters] = useState("");
 
   useEffect(() => {
     const load = async () => {
