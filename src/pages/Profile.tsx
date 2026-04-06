@@ -55,6 +55,9 @@ const Profile = () => {
         setSex(data.sex || "");
         setEthnicity(data.ethnicity || "");
         setAvatarUrl(data.avatar_url);
+        setHeightCm(data.height_cm?.toString() || "");
+        setWeightKg(data.weight_kg?.toString() || "");
+        setDailyWaterLiters(data.daily_water_liters?.toString() || "");
       }
       setLoading(false);
     };
