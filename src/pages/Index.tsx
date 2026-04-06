@@ -53,11 +53,11 @@ const Index = () => {
     if (!session) { setShowProfileBanner(false); return; }
     supabase
       .from("profiles")
-      .select("date_of_birth, sex, ethnicity")
+      .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters")
       .eq("user_id", session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity)) {
+        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity || !data.height_cm || !data.weight_kg || !data.daily_water_liters)) {
           setShowProfileBanner(true);
         } else {
           setShowProfileBanner(false);
