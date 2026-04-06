@@ -76,6 +76,9 @@ const Index = () => {
               <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
                 My History
               </Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/timeline")}>
+                Journey
+              </Button>
               <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
                 My Profile
               </Button>
