@@ -89,7 +89,13 @@ const Profile = () => {
     const sanitizedDob = dateOfBirth ? dateOfBirth.replace(/[^0-9-]/g, "").slice(0, 10) : null;
     const { error } = await supabase
       .from("profiles")
-      .update({ first_name: firstName, last_name: lastName, email, phone, date_of_birth: sanitizedDob, sex: sex || null, ethnicity: ethnicity || null })
+      .update({
+        first_name: firstName, last_name: lastName, email, phone,
+        date_of_birth: sanitizedDob, sex: sex || null, ethnicity: ethnicity || null,
+        height_cm: heightCm ? parseFloat(heightCm) : null,
+        weight_kg: weightKg ? parseFloat(weightKg) : null,
+        daily_water_liters: dailyWaterLiters ? parseFloat(dailyWaterLiters) : null,
+      })
       .eq("user_id", userId);
 
     if (error) {
