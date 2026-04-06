@@ -32,6 +32,7 @@ const UploadPage = () => {
   const [results, setResults] = useState<LabResult[] | null>(null);
   const [doctorQuestions, setDoctorQuestions] = useState<string[]>([]);
   const [session, setSession] = useState<Session | null>(null);
+  const [savedUploadId, setSavedUploadId] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
