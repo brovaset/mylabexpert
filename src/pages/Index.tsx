@@ -53,7 +53,7 @@ const Index = () => {
     if (!session) { setShowProfileBanner(false); return; }
     supabase
       .from("profiles")
-      .select("date_of_birth, sex, ethnicity")
+      .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters")
       .eq("user_id", session.user.id)
       .maybeSingle()
       .then(({ data }) => {
