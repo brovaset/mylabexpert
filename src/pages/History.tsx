@@ -226,6 +226,14 @@ const History = () => {
                       <DoctorQuestionsCard questions={selectedData.doctor_questions} />
                     </motion.div>
                   )}
+                  <div className="mt-6">
+                    <Button
+                      className="rounded-full gap-2"
+                      onClick={() => navigate(`/visit-recap/${selectedData.id}`)}
+                    >
+                      <Stethoscope className="w-4 h-4" /> Visit Recap & Follow-Up Tips
+                    </Button>
+                  </div>
                 </div>
               </motion.div>
             ) : viewMode === "tracking" ? (
