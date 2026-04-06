@@ -92,44 +92,53 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          daily_water_liters: number | null
           date_of_birth: string | null
           email: string
           ethnicity: string | null
           first_name: string
+          height_cm: number | null
           id: string
           last_name: string
           phone: string
           sex: string | null
           updated_at: string
           user_id: string
+          weight_kg: number | null
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          daily_water_liters?: number | null
           date_of_birth?: string | null
           email?: string
           ethnicity?: string | null
           first_name?: string
+          height_cm?: number | null
           id?: string
           last_name?: string
           phone?: string
           sex?: string | null
           updated_at?: string
           user_id: string
+          weight_kg?: number | null
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
+          daily_water_liters?: number | null
           date_of_birth?: string | null
           email?: string
           ethnicity?: string | null
           first_name?: string
+          height_cm?: number | null
           id?: string
           last_name?: string
           phone?: string
           sex?: string | null
           updated_at?: string
           user_id?: string
+          weight_kg?: number | null
         }
         Relationships: []
       }
