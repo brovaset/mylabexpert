@@ -185,7 +185,7 @@ const Index = () => {
         <div className="max-w-2xl mx-auto flex items-start gap-3 text-left">
           <span className="text-2xl leading-none mt-0.5">⚕️</span>
           <p className="text-sm text-foreground">
-            <strong className="text-destructive">Medical Disclaimer:</strong> My Lab Expert provides
+            <strong className="text-destructive">Medical Disclaimer:</strong> MyLEx provides
             AI-generated explanations for educational purposes only. It is not a
             substitute for professional medical advice, diagnosis, or treatment.
             Always consult your doctor or qualified healthcare provider.
