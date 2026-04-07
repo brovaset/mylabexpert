@@ -150,6 +150,28 @@ const VisitRecap = () => {
   const handleGenerateTips = async () => {
     setGenerating(true);
     try {
+      // Fetch biometrics for personalized tips
+      const { data: { session } } = await supabase.auth.getSession();
+      let biometrics: Record<string, any> = {};
+      if (session) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters")
+          .eq("user_id", session.user.id)
+          .maybeSingle();
+        if (profile) {
+          if (profile.date_of_birth) {
+            biometrics.age = Math.floor(
+              (Date.now() - new Date(profile.date_of_birth).getTime()) / (365.25 * 24 * 60 * 60 * 1000)
+            );
+          }
+          if (profile.sex) biometrics.sex = profile.sex;
+          if (profile.height_cm) biometrics.height_cm = profile.height_cm;
+          if (profile.weight_kg) biometrics.weight_kg = profile.weight_kg;
+          if (profile.daily_water_liters) biometrics.daily_water_liters = profile.daily_water_liters;
+        }
+      }
+
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/visit-followup`,
         {
@@ -163,6 +185,7 @@ const VisitRecap = () => {
             doctor_questions: doctorQuestions,
             question_notes: questionNotes,
             general_notes: generalNotes,
+            biometrics,
           }),
         }
       );
