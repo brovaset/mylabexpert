@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3, Stethoscope, MapPin } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
