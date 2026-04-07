@@ -155,7 +155,7 @@ serve(async (req) => {
       ? `\n\n## Patient Demographics\n${demoParts.join(", ")}\n\nIMPORTANT: Use these demographics to provide DEMOGRAPHICALLY-ADJUSTED interpretations. Many lab values have different reference ranges based on age, sex, and ethnicity. For example:\n- Hemoglobin/hematocrit ranges differ by sex\n- eGFR calculations are adjusted by age and ethnicity\n- Alkaline phosphatase is higher in children/adolescents\n- PSA reference ranges vary by age\n- Creatinine ranges differ by sex and muscle mass\n- Cholesterol risk thresholds vary by age\n- Iron/ferritin ranges differ by sex and age\nWhen the patient's demographic-specific range differs from the general range on the report, mention BOTH and explain the difference. For example: "While the lab's general range is X-Y, for a [age]-year-old [sex], a more appropriate range would be A-B."`
       : "";
 
-    const systemPrompt = `You are an expert clinical laboratory scientist with deep knowledge of pathology, hematology, clinical chemistry, immunology, and microbiology. Your task is to accurately extract and interpret lab test results from a patient's report.${demographicContext}
+    const systemPrompt = `You are an expert clinical laboratory scientist with deep knowledge of pathology, hematology, clinical chemistry, immunology, and microbiology. Your task is to accurately extract and interpret lab test results from a patient's report.${demographicContext}${biometricContext}
 
 ## Extraction Rules
 - Extract the EXACT value, unit, and reference range as printed on the report. Do NOT infer or modify them.

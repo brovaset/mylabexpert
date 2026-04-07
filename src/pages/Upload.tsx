@@ -85,11 +85,11 @@ const UploadPage = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      // Fetch demographic data if user is logged in
+      // Fetch demographic + biometric data if user is logged in
       if (session) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("date_of_birth, sex, ethnicity")
+          .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters")
           .eq("user_id", session.user.id)
           .maybeSingle();
 
@@ -102,6 +102,9 @@ const UploadPage = () => {
           }
           if (profile.sex) formData.append("sex", profile.sex);
           if (profile.ethnicity) formData.append("ethnicity", profile.ethnicity);
+          if (profile.height_cm) formData.append("height_cm", String(profile.height_cm));
+          if (profile.weight_kg) formData.append("weight_kg", String(profile.weight_kg));
+          if (profile.daily_water_liters) formData.append("daily_water_liters", String(profile.daily_water_liters));
         }
       }
 

@@ -41,7 +41,22 @@ serve(async (req) => {
 
     const generalNotesText = general_notes?.trim() || "No additional notes provided.";
 
-    const systemPrompt = `You are a caring health coach and patient advocate. Based on a patient's lab results and notes from their doctor visit, generate a personalized "Care Plan Summary" with actionable follow-up tips.
+    // Build biometric context
+    const bioParts: string[] = [];
+    if (biometrics?.age) bioParts.push(`Age: ${biometrics.age} years`);
+    if (biometrics?.sex) bioParts.push(`Sex: ${biometrics.sex}`);
+    if (biometrics?.height_cm) bioParts.push(`Height: ${biometrics.height_cm} cm`);
+    if (biometrics?.weight_kg) bioParts.push(`Weight: ${biometrics.weight_kg} kg`);
+    if (biometrics?.height_cm && biometrics?.weight_kg) {
+      const bmi = (biometrics.weight_kg / ((biometrics.height_cm / 100) ** 2)).toFixed(1);
+      bioParts.push(`BMI: ${bmi} kg/m²`);
+    }
+    if (biometrics?.daily_water_liters) bioParts.push(`Daily water intake: ${biometrics.daily_water_liters} liters`);
+    const bioContext = bioParts.length > 0
+      ? `\n\nPatient biometrics: ${bioParts.join(", ")}. Use these to personalize lifestyle advice (e.g., hydration goals based on weight, exercise suggestions appropriate for BMI, caloric context).`
+      : "";
+
+    const systemPrompt = `You are a caring health coach and patient advocate. Based on a patient's lab results and notes from their doctor visit, generate a personalized "Care Plan Summary" with actionable follow-up tips.${bioContext}
 
 Be warm, encouraging, and specific. Reference the patient's actual values and what their doctor said.
 
@@ -50,7 +65,8 @@ RULES:
 - Always frame suggestions as supporting the doctor's recommendations
 - Be specific and actionable, not vague
 - Include timeframes when relevant
-- Keep language simple and empowering`;
+- Keep language simple and empowering
+- When biometrics are available, tailor hydration, exercise, and dietary tips to the patient's body (e.g., water intake goal = ~0.033 × weight in kg liters/day)`;
 
     const userPrompt = `Here are the patient's lab results:
 ${labSummary}
