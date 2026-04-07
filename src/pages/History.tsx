@@ -129,6 +129,25 @@ const History = () => {
     setTrends(trendItems);
   };
 
+  const deleteUpload = async (uploadId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!confirm("Delete this upload and all its results? This cannot be undone.")) return;
+
+    // Delete related visit_recaps, lab_results, then the upload itself
+    await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
+    await supabase.from("lab_results").delete().eq("upload_id", uploadId);
+    const { error } = await supabase.from("lab_uploads").delete().eq("id", uploadId);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    toast({ title: "Deleted", description: "Upload removed successfully." });
+    if (selectedUpload === uploadId) setSelectedUpload(null);
+    fetchHistory();
+  };
+
 
   const selectedData = uploads.find((u) => u.id === selectedUpload);
   const changes = computeChanges(rawResults);
