@@ -19,7 +19,7 @@ serve(async (req) => {
   }
 
   try {
-    const { lab_results, doctor_questions, question_notes, general_notes } = await req.json();
+    const { lab_results, doctor_questions, question_notes, general_notes, biometrics } = await req.json();
 
     if (!lab_results || !Array.isArray(lab_results)) {
       return jsonResponse({ error: "lab_results array is required" }, 400);
