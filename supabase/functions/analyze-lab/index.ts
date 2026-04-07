@@ -94,6 +94,9 @@ serve(async (req) => {
     const demographicAge = formData.get("age") as string | null;
     const demographicSex = formData.get("sex") as string | null;
     const demographicEthnicity = formData.get("ethnicity") as string | null;
+    const heightCm = formData.get("height_cm") as string | null;
+    const weightKg = formData.get("weight_kg") as string | null;
+    const dailyWaterLiters = formData.get("daily_water_liters") as string | null;
     if (!file) {
       return jsonResponse({ error: "No file provided" }, 400);
     }
