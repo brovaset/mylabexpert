@@ -97,6 +97,23 @@ const HealthTimeline = () => {
     load();
   }, [navigate]);
 
+  const deleteUpload = async (uploadId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Delete this upload and all related data? This cannot be undone.")) return;
+
+    await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
+    await supabase.from("lab_results").delete().eq("upload_id", uploadId);
+    const { error } = await supabase.from("lab_uploads").delete().eq("id", uploadId);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    toast({ title: "Deleted", description: "Upload removed successfully." });
+    setEvents((prev) => prev.filter((ev) => ev.uploadId !== uploadId));
+  };
+
   const getIcon = (type: TimelineEvent["type"]) => {
     switch (type) {
       case "lab_upload": return <FileText className="w-4 h-4" />;
