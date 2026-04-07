@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3 } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -130,6 +129,25 @@ const History = () => {
     setTrends(trendItems);
   };
 
+  const deleteUpload = async (uploadId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (!confirm("Delete this upload and all its results? This cannot be undone.")) return;
+
+    // Delete related visit_recaps, lab_results, then the upload itself
+    await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
+    await supabase.from("lab_results").delete().eq("upload_id", uploadId);
+    const { error } = await supabase.from("lab_uploads").delete().eq("id", uploadId);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    toast({ title: "Deleted", description: "Upload removed successfully." });
+    if (selectedUpload === uploadId) setSelectedUpload(null);
+    fetchHistory();
+  };
+
 
   const selectedData = uploads.find((u) => u.id === selectedUpload);
   const changes = computeChanges(rawResults);
@@ -204,7 +222,16 @@ const History = () => {
                 <button onClick={() => setSelectedUpload(null)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
                   <ArrowLeft className="w-3 h-3" /> Back to list
                 </button>
-                <h2 className="text-lg font-bold font-heading mb-1">{selectedData.file_name}</h2>
+                <div className="flex items-start justify-between mb-1">
+                  <h2 className="text-lg font-bold font-heading">{selectedData.file_name}</h2>
+                  <button
+                    onClick={() => deleteUpload(selectedData.id)}
+                    className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                    title="Delete upload"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
                 <p className="text-sm text-muted-foreground mb-6">
                   {new Date(selectedData.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
                 </p>
@@ -289,24 +316,32 @@ const History = () => {
                 <h2 className="text-lg font-bold font-heading mb-4">Past Uploads</h2>
                 <div className="space-y-3">
                   {uploads.map((u) => (
-                    <button
-                      key={u.id}
-                      onClick={() => setSelectedUpload(u.id)}
-                      className="w-full bg-card rounded-xl border p-4 flex items-center justify-between hover:border-primary/40 transition-colors text-left"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Calendar className="w-5 h-5 text-muted-foreground" />
-                        <div>
-                          <p className="font-semibold text-sm">{u.file_name}</p>
+                    <div key={u.id} className="w-full bg-card rounded-xl border p-4 flex items-center justify-between hover:border-primary/40 transition-colors text-left">
+                      <button
+                        onClick={() => setSelectedUpload(u.id)}
+                        className="flex items-center gap-3 flex-1 min-w-0"
+                      >
+                        <Calendar className="w-5 h-5 text-muted-foreground shrink-0" />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm truncate">{u.file_name}</p>
                           <p className="text-xs text-muted-foreground">
                             {new Date(u.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                             {" · "}
                             {u.results.length} test{u.results.length !== 1 ? "s" : ""}
                           </p>
                         </div>
+                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={(e) => deleteUpload(u.id, e)}
+                          className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                          title="Delete upload"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
                       </div>
-                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                    </button>
+                    </div>
                   ))}
                 </div>
               </motion.div>

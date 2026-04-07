@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, FileText, Stethoscope, Sparkles, TrendingUp, Loader2 } from "lucide-react";
+import { ArrowLeft, FileText, Stethoscope, Sparkles, TrendingUp, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface TimelineEvent {
   id: string;
@@ -17,6 +18,7 @@ interface TimelineEvent {
 
 const HealthTimeline = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [events, setEvents] = useState<TimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -94,6 +96,23 @@ const HealthTimeline = () => {
     };
     load();
   }, [navigate]);
+
+  const deleteUpload = async (uploadId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Delete this upload and all related data? This cannot be undone.")) return;
+
+    await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
+    await supabase.from("lab_results").delete().eq("upload_id", uploadId);
+    const { error } = await supabase.from("lab_uploads").delete().eq("id", uploadId);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    toast({ title: "Deleted", description: "Upload removed successfully." });
+    setEvents((prev) => prev.filter((ev) => ev.uploadId !== uploadId));
+  };
 
   const getIcon = (type: TimelineEvent["type"]) => {
     switch (type) {
@@ -175,13 +194,24 @@ const HealthTimeline = () => {
                   {/* Card */}
                   <div className={`flex-1 rounded-xl border p-4 ${getColor(event.type, event.status)} group-hover:shadow-md transition-shadow`}>
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         {getIcon(event.type)}
-                        <h3 className="font-semibold text-sm">{event.title}</h3>
+                        <h3 className="font-semibold text-sm truncate">{event.title}</h3>
                       </div>
-                      <time className="text-xs text-muted-foreground shrink-0">
-                        {new Date(event.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                      </time>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <time className="text-xs text-muted-foreground">
+                          {new Date(event.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        </time>
+                        {event.type === "lab_upload" && (
+                          <button
+                            onClick={(e) => deleteUpload(event.uploadId, e)}
+                            className="p-1 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                            title="Delete upload"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <p className="text-xs mt-1 opacity-80">{event.subtitle}</p>
                   </div>
