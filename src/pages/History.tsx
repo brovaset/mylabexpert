@@ -183,14 +183,6 @@ const History = () => {
             >
               <BarChart3 className="w-4 h-4 mr-1" /> Track Changes
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full"
-              onClick={() => navigate("/timeline")}
-            >
-              <MapPin className="w-4 h-4 mr-1" /> Health Journey
-            </Button>
           </div>
         )}
 
