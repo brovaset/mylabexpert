@@ -165,10 +165,7 @@ const HealthTimeline = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
                   className="relative flex gap-4 cursor-pointer group"
-                  onClick={() => {
-                    if (event.type === "lab_upload") navigate(`/history`);
-                    else navigate(`/visit-recap/${event.uploadId}`);
-                  }}
+                  onClick={() => navigate(`/visit-recap/${event.uploadId}`)}
                 >
                   {/* Dot */}
                   <div className="relative z-10 flex items-center justify-center w-10 h-10 shrink-0">
