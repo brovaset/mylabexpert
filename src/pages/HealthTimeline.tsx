@@ -18,6 +18,7 @@ interface TimelineEvent {
 
 const HealthTimeline = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [events, setEvents] = useState<TimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
