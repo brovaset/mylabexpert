@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3, Stethoscope, MapPin } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -182,14 +182,6 @@ const History = () => {
               disabled={trends.length === 0}
             >
               <BarChart3 className="w-4 h-4 mr-1" /> Track Changes
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full"
-              onClick={() => navigate("/timeline")}
-            >
-              <MapPin className="w-4 h-4 mr-1" /> Health Journey
             </Button>
           </div>
         )}
