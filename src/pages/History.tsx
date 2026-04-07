@@ -222,7 +222,16 @@ const History = () => {
                 <button onClick={() => setSelectedUpload(null)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
                   <ArrowLeft className="w-3 h-3" /> Back to list
                 </button>
-                <h2 className="text-lg font-bold font-heading mb-1">{selectedData.file_name}</h2>
+                <div className="flex items-start justify-between mb-1">
+                  <h2 className="text-lg font-bold font-heading">{selectedData.file_name}</h2>
+                  <button
+                    onClick={() => deleteUpload(selectedData.id)}
+                    className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                    title="Delete upload"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
                 <p className="text-sm text-muted-foreground mb-6">
                   {new Date(selectedData.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
                 </p>
