@@ -136,6 +136,21 @@ serve(async (req) => {
     if (demographicAge) demoParts.push(`Age: ${demographicAge} years`);
     if (demographicSex) demoParts.push(`Biological sex: ${demographicSex}`);
     if (demographicEthnicity) demoParts.push(`Ethnicity: ${demographicEthnicity}`);
+
+    // Build biometric context string
+    const bioParts: string[] = [];
+    if (heightCm) bioParts.push(`Height: ${heightCm} cm`);
+    if (weightKg) bioParts.push(`Weight: ${weightKg} kg`);
+    if (heightCm && weightKg) {
+      const bmi = (parseFloat(weightKg) / ((parseFloat(heightCm) / 100) ** 2)).toFixed(1);
+      bioParts.push(`BMI: ${bmi} kg/m²`);
+    }
+    if (dailyWaterLiters) bioParts.push(`Daily water intake: ${dailyWaterLiters} liters`);
+
+    const biometricContext = bioParts.length > 0
+      ? `\n\n## Patient Biometrics\n${bioParts.join(", ")}\n\nIMPORTANT: Use these biometrics to enhance your interpretations:\n- BMI affects interpretation of metabolic markers (glucose, lipids, insulin resistance indicators)\n- Weight/height influence creatinine, albumin, and medication-related lab values\n- Hydration level (daily water intake) can affect BUN, creatinine, hematocrit, sodium, and urine concentration tests. If the patient drinks significantly less than 2L/day, mild dehydration may artificially concentrate certain values.\n- For overweight/obese patients (BMI ≥25), note increased cardiovascular and metabolic risk when interpreting lipid panels and glucose.\n- For underweight patients (BMI <18.5), note potential nutritional deficiency context for low protein, albumin, or vitamin levels.`
+      : "";
+
     const demographicContext = demoParts.length > 0
       ? `\n\n## Patient Demographics\n${demoParts.join(", ")}\n\nIMPORTANT: Use these demographics to provide DEMOGRAPHICALLY-ADJUSTED interpretations. Many lab values have different reference ranges based on age, sex, and ethnicity. For example:\n- Hemoglobin/hematocrit ranges differ by sex\n- eGFR calculations are adjusted by age and ethnicity\n- Alkaline phosphatase is higher in children/adolescents\n- PSA reference ranges vary by age\n- Creatinine ranges differ by sex and muscle mass\n- Cholesterol risk thresholds vary by age\n- Iron/ferritin ranges differ by sex and age\nWhen the patient's demographic-specific range differs from the general range on the report, mention BOTH and explain the difference. For example: "While the lab's general range is X-Y, for a [age]-year-old [sex], a more appropriate range would be A-B."`
       : "";
