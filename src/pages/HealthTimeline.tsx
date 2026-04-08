@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, FileText, Stethoscope, Sparkles, TrendingUp, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
 
 interface TimelineEvent {
   id: string;
@@ -22,97 +23,120 @@ const HealthTimeline = () => {
   const [events, setEvents] = useState<TimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const load = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
 
-      const [uploadsRes, recapsRes, resultsRes] = await Promise.all([
-        supabase.from("lab_uploads").select("*").order("created_at", { ascending: false }),
-        supabase.from("visit_recaps").select("*").order("created_at", { ascending: false }),
-        supabase.from("lab_results").select("upload_id, status").order("created_at", { ascending: true }),
-      ]);
+  const pendingDeleteRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
-      const uploads = uploadsRes.data || [];
-      const recaps = recapsRes.data || [];
-      const results = resultsRes.data || [];
+  const loadTimeline = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { navigate("/auth"); return; }
 
-      const timeline: TimelineEvent[] = [];
+    const [uploadsRes, recapsRes, resultsRes] = await Promise.all([
+      supabase.from("lab_uploads").select("*").order("created_at", { ascending: false }),
+      supabase.from("visit_recaps").select("*").order("created_at", { ascending: false }),
+      supabase.from("lab_results").select("upload_id, status").order("created_at", { ascending: true }),
+    ]);
 
-      uploads.forEach((u) => {
-        const uploadResults = results.filter((r) => r.upload_id === u.id);
-        const abnormal = uploadResults.filter((r) => r.status === "abnormal").length;
-        const borderline = uploadResults.filter((r) => r.status === "borderline").length;
+    const uploads = uploadsRes.data || [];
+    const recaps = recapsRes.data || [];
+    const results = resultsRes.data || [];
 
-        let subtitle = `${uploadResults.length} tests analyzed`;
-        if (abnormal > 0 || borderline > 0) {
-          const parts: string[] = [];
-          if (abnormal > 0) parts.push(`${abnormal} abnormal`);
-          if (borderline > 0) parts.push(`${borderline} borderline`);
-          subtitle += ` · ${parts.join(", ")}`;
-        }
+    const timeline: TimelineEvent[] = [];
 
-        timeline.push({
-          id: `upload-${u.id}`,
-          type: "lab_upload",
-          date: u.created_at,
-          title: u.file_name,
-          subtitle,
-          uploadId: u.id,
-          status: abnormal > 0 ? "abnormal" : borderline > 0 ? "borderline" : "normal",
-        });
+    uploads.forEach((u) => {
+      const uploadResults = results.filter((r) => r.upload_id === u.id);
+      const abnormal = uploadResults.filter((r) => r.status === "abnormal").length;
+      const borderline = uploadResults.filter((r) => r.status === "borderline").length;
 
-        const recap = recaps.find((r) => r.upload_id === u.id);
-        if (recap) {
-          timeline.push({
-            id: `recap-${recap.id}`,
-            type: "visit_recap",
-            date: recap.completed_at || recap.created_at,
-            title: "Doctor Visit Notes",
-            subtitle: recap.general_notes
-              ? recap.general_notes.slice(0, 80) + (recap.general_notes.length > 80 ? "..." : "")
-              : "Notes from your appointment",
-            uploadId: u.id,
-          });
+      let subtitle = `${uploadResults.length} tests analyzed`;
+      if (abnormal > 0 || borderline > 0) {
+        const parts: string[] = [];
+        if (abnormal > 0) parts.push(`${abnormal} abnormal`);
+        if (borderline > 0) parts.push(`${borderline} borderline`);
+        subtitle += ` · ${parts.join(", ")}`;
+      }
 
-          if (recap.follow_up_tips) {
-            const tips = recap.follow_up_tips as any;
-            timeline.push({
-              id: `tips-${recap.id}`,
-              type: "follow_up",
-              date: recap.updated_at || recap.created_at,
-              title: "Follow-Up Care Plan",
-              subtitle: tips.summary || "Personalized recommendations",
-              uploadId: u.id,
-            });
-          }
-        }
+      timeline.push({
+        id: `upload-${u.id}`,
+        type: "lab_upload",
+        date: u.created_at,
+        title: u.file_name,
+        subtitle,
+        uploadId: u.id,
+        status: abnormal > 0 ? "abnormal" : borderline > 0 ? "borderline" : "normal",
       });
 
-      // Sort by date descending
-      timeline.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-      setEvents(timeline);
-      setLoading(false);
-    };
-    load();
+      const recap = recaps.find((r) => r.upload_id === u.id);
+      if (recap) {
+        timeline.push({
+          id: `recap-${recap.id}`,
+          type: "visit_recap",
+          date: recap.completed_at || recap.created_at,
+          title: "Doctor Visit Notes",
+          subtitle: recap.general_notes
+            ? recap.general_notes.slice(0, 80) + (recap.general_notes.length > 80 ? "..." : "")
+            : "Notes from your appointment",
+          uploadId: u.id,
+        });
+
+        if (recap.follow_up_tips) {
+          const tips = recap.follow_up_tips as any;
+          timeline.push({
+            id: `tips-${recap.id}`,
+            type: "follow_up",
+            date: recap.updated_at || recap.created_at,
+            title: "Follow-Up Care Plan",
+            subtitle: tips.summary || "Personalized recommendations",
+            uploadId: u.id,
+          });
+        }
+      }
+    });
+
+    timeline.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    setEvents(timeline);
+    setLoading(false);
   }, [navigate]);
 
-  const deleteUpload = async (uploadId: string, e: React.MouseEvent) => {
+  useEffect(() => { loadTimeline(); }, [loadTimeline]);
+
+  const deleteUpload = useCallback((uploadId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Delete this upload and all related data? This cannot be undone.")) return;
 
-    await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
-    await supabase.from("lab_results").delete().eq("upload_id", uploadId);
-    const { error } = await supabase.from("lab_uploads").delete().eq("id", uploadId);
-
-    if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-      return;
-    }
-
-    toast({ title: "Deleted", description: "Upload removed successfully." });
+    // Immediately hide from UI
     setEvents((prev) => prev.filter((ev) => ev.uploadId !== uploadId));
-  };
+
+    // Schedule actual deletion after 5 seconds
+    const timeoutId = setTimeout(async () => {
+      pendingDeleteRef.current.delete(uploadId);
+      await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
+      await supabase.from("lab_results").delete().eq("upload_id", uploadId);
+      await supabase.from("lab_uploads").delete().eq("id", uploadId);
+    }, 5000);
+
+    pendingDeleteRef.current.set(uploadId, timeoutId);
+
+    toast({
+      title: "Upload deleted",
+      description: "This upload has been removed.",
+      action: (
+        <ToastAction
+          altText="Undo delete"
+          onClick={() => {
+            const tid = pendingDeleteRef.current.get(uploadId);
+            if (tid) {
+              clearTimeout(tid);
+              pendingDeleteRef.current.delete(uploadId);
+            }
+            loadTimeline();
+            toast({ title: "Restored", description: "Upload has been restored." });
+          }}
+        >
+          Undo
+        </ToastAction>
+      ),
+      duration: 5000,
+    });
+  }, [toast, loadTimeline]);
 
   const getIcon = (type: TimelineEvent["type"]) => {
     switch (type) {

@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Calendar, ChevronRight, TrendingUp, TrendingDown, Minus, BarChart3, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
 import LabResultCard from "@/components/LabResultCard";
 import TrendChart from "@/components/TrendChart";
 import ChangesSummary, { computeChanges } from "@/components/ChangesSummary";
@@ -129,24 +130,48 @@ const History = () => {
     setTrends(trendItems);
   };
 
-  const deleteUpload = async (uploadId: string, e?: React.MouseEvent) => {
+  const pendingDeleteRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
+  const deleteUpload = useCallback((uploadId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (!confirm("Delete this upload and all its results? This cannot be undone.")) return;
 
-    // Delete related visit_recaps, lab_results, then the upload itself
-    await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
-    await supabase.from("lab_results").delete().eq("upload_id", uploadId);
-    const { error } = await supabase.from("lab_uploads").delete().eq("id", uploadId);
-
-    if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-      return;
-    }
-
-    toast({ title: "Deleted", description: "Upload removed successfully." });
+    // Immediately hide from UI
+    setUploads((prev) => prev.filter((u) => u.id !== uploadId));
+    setRawResults((prev) => prev.filter((r) => r.upload_id !== uploadId));
     if (selectedUpload === uploadId) setSelectedUpload(null);
-    fetchHistory();
-  };
+
+    // Schedule actual deletion after 5 seconds
+    const timeoutId = setTimeout(async () => {
+      pendingDeleteRef.current.delete(uploadId);
+      await supabase.from("visit_recaps").delete().eq("upload_id", uploadId);
+      await supabase.from("lab_results").delete().eq("upload_id", uploadId);
+      await supabase.from("lab_uploads").delete().eq("id", uploadId);
+    }, 5000);
+
+    pendingDeleteRef.current.set(uploadId, timeoutId);
+
+    toast({
+      title: "Upload deleted",
+      description: "This upload has been removed.",
+      action: (
+        <ToastAction
+          altText="Undo delete"
+          onClick={() => {
+            const tid = pendingDeleteRef.current.get(uploadId);
+            if (tid) {
+              clearTimeout(tid);
+              pendingDeleteRef.current.delete(uploadId);
+            }
+            fetchHistory();
+            toast({ title: "Restored", description: "Upload has been restored." });
+          }}
+        >
+          Undo
+        </ToastAction>
+      ),
+      duration: 5000,
+    });
+  }, [selectedUpload, toast]);
 
 
   const selectedData = uploads.find((u) => u.id === selectedUpload);
