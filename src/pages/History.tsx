@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
 import LabResultCard from "@/components/LabResultCard";
 import TrendChart from "@/components/TrendChart";
 import ChangesSummary, { computeChanges } from "@/components/ChangesSummary";
@@ -153,23 +154,20 @@ const History = () => {
       title: "Upload deleted",
       description: "This upload has been removed.",
       action: (
-        <Button
-          variant="outline"
-          size="sm"
+        <ToastAction
+          altText="Undo delete"
           onClick={() => {
-            // Cancel the pending delete
             const tid = pendingDeleteRef.current.get(uploadId);
             if (tid) {
               clearTimeout(tid);
               pendingDeleteRef.current.delete(uploadId);
             }
-            // Restore data
             fetchHistory();
             toast({ title: "Restored", description: "Upload has been restored." });
           }}
         >
           Undo
-        </Button>
+        </ToastAction>
       ),
       duration: 5000,
     });

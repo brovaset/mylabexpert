@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
 
 interface TimelineEvent {
   id: string;
@@ -118,9 +119,8 @@ const HealthTimeline = () => {
       title: "Upload deleted",
       description: "This upload has been removed.",
       action: (
-        <Button
-          variant="outline"
-          size="sm"
+        <ToastAction
+          altText="Undo delete"
           onClick={() => {
             const tid = pendingDeleteRef.current.get(uploadId);
             if (tid) {
@@ -132,7 +132,7 @@ const HealthTimeline = () => {
           }}
         >
           Undo
-        </Button>
+        </ToastAction>
       ),
       duration: 5000,
     });
