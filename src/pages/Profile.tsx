@@ -27,8 +27,9 @@ const Profile = () => {
   const [sex, setSex] = useState("");
   const [ethnicity, setEthnicity] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [heightCm, setHeightCm] = useState("");
-  const [weightKg, setWeightKg] = useState("");
+  const [heightFt, setHeightFt] = useState("");
+  const [heightIn, setHeightIn] = useState("");
+  const [weightLbs, setWeightLbs] = useState("");
   const [dailyWaterLiters, setDailyWaterLiters] = useState("");
 
   useEffect(() => {
@@ -55,8 +56,14 @@ const Profile = () => {
         setSex(data.sex || "");
         setEthnicity(data.ethnicity || "");
         setAvatarUrl(data.avatar_url);
-        setHeightCm(data.height_cm?.toString() || "");
-        setWeightKg(data.weight_kg?.toString() || "");
+        if (data.height_cm) {
+          const totalInches = data.height_cm / 2.54;
+          setHeightFt(Math.floor(totalInches / 12).toString());
+          setHeightIn(Math.round(totalInches % 12).toString());
+        }
+        if (data.weight_kg) {
+          setWeightLbs(Math.round(data.weight_kg * 2.20462).toString());
+        }
         setDailyWaterLiters(data.daily_water_liters?.toString() || "");
       }
       setLoading(false);
@@ -92,8 +99,8 @@ const Profile = () => {
       .update({
         first_name: firstName, last_name: lastName, email, phone,
         date_of_birth: sanitizedDob, sex: sex || null, ethnicity: ethnicity || null,
-        height_cm: heightCm ? parseFloat(heightCm) : null,
-        weight_kg: weightKg ? parseFloat(weightKg) : null,
+        height_cm: (heightFt || heightIn) ? Math.round(((parseFloat(heightFt || "0") * 12) + parseFloat(heightIn || "0")) * 2.54 * 10) / 10 : null,
+        weight_kg: weightLbs ? Math.round(parseFloat(weightLbs) / 2.20462 * 10) / 10 : null,
         daily_water_liters: dailyWaterLiters ? parseFloat(dailyWaterLiters) : null,
       })
       .eq("user_id", userId);
@@ -261,19 +268,26 @@ const Profile = () => {
             <div className="border-t pt-6 mt-6">
               <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Biometrics</h2>
               <p className="text-xs text-muted-foreground mb-4">Helps provide more personalized health insights.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="height">Height (cm)</Label>
-                  <Input id="height" type="number" min="50" max="300" step="0.1" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} placeholder="e.g. 175" />
+                  <Label>Height</Label>
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <Input id="heightFt" type="number" min="1" max="8" step="1" value={heightFt} onChange={(e) => setHeightFt(e.target.value)} placeholder="ft" />
+                    </div>
+                    <div className="flex-1">
+                      <Input id="heightIn" type="number" min="0" max="11" step="1" value={heightIn} onChange={(e) => setHeightIn(e.target.value)} placeholder="in" />
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="weight">Weight (kg)</Label>
-                  <Input id="weight" type="number" min="10" max="500" step="0.1" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} placeholder="e.g. 70" />
+                  <Label htmlFor="weight">Weight (lbs)</Label>
+                  <Input id="weight" type="number" min="20" max="1000" step="1" value={weightLbs} onChange={(e) => setWeightLbs(e.target.value)} placeholder="e.g. 154" />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="water">Daily Water (L)</Label>
-                  <Input id="water" type="number" min="0" max="20" step="0.1" value={dailyWaterLiters} onChange={(e) => setDailyWaterLiters(e.target.value)} placeholder="e.g. 2.5" />
-                </div>
+              </div>
+              <div className="space-y-2 mt-4">
+                <Label htmlFor="water">Daily Water (L)</Label>
+                <Input id="water" type="number" min="0" max="20" step="0.1" value={dailyWaterLiters} onChange={(e) => setDailyWaterLiters(e.target.value)} placeholder="e.g. 2.5" />
               </div>
             </div>
 
