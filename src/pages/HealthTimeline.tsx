@@ -169,7 +169,7 @@ const HealthTimeline = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="px-6 py-4 flex items-center justify-between max-w-3xl mx-auto w-full">
-        <button onClick={() => navigate("/history")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+        <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-4 h-4" />
           <span className="text-xl font-bold text-primary font-heading">MyLEx</span>
         </button>
