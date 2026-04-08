@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, FileText, Stethoscope, Sparkles, TrendingUp, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Stethoscope, Sparkles, TrendingUp, Loader2, Trash2, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -238,6 +238,13 @@ const HealthTimeline = () => {
                       </div>
                     </div>
                     <p className="text-xs mt-1 opacity-80">{event.subtitle}</p>
+                    {event.type === "lab_upload" && (
+                      <div className="flex items-center gap-1 mt-2 text-xs font-medium text-primary/70 group-hover:text-primary transition-colors">
+                        <Stethoscope className="w-3 h-3" />
+                        <span>View Visit Recap & Follow-Up Tips</span>
+                        <ChevronRight className="w-3 h-3" />
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               ))}
