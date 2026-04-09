@@ -113,7 +113,12 @@ const Profile = () => {
         height_cm: (heightFt || heightIn) ? Math.round(((parseFloat(heightFt || "0") * 12) + parseFloat(heightIn || "0")) * 2.54 * 10) / 10 : null,
         weight_kg: weightLbs ? Math.round(parseFloat(weightLbs) / 2.20462 * 10) / 10 : null,
         daily_water_liters: dailyWaterLiters ? parseFloat(dailyWaterLiters) : null,
-      })
+        blood_pressure_systolic: bpSystolic ? parseInt(bpSystolic) : null,
+        blood_pressure_diastolic: bpDiastolic ? parseInt(bpDiastolic) : null,
+        smoking_status: smokingStatus || null,
+        diabetic_status: diabeticStatus || null,
+        chronic_medications: chronicMedications || null,
+      } as any)
       .eq("user_id", userId);
 
     if (error) {
