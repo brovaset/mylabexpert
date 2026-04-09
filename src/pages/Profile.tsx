@@ -71,6 +71,11 @@ const Profile = () => {
           setWeightLbs(Math.round(data.weight_kg * 2.20462).toString());
         }
         setDailyWaterLiters(data.daily_water_liters?.toString() || "");
+        setBpSystolic(data.blood_pressure_systolic?.toString() || "");
+        setBpDiastolic(data.blood_pressure_diastolic?.toString() || "");
+        setSmokingStatus(data.smoking_status || "");
+        setDiabeticStatus(data.diabetic_status || "");
+        setChronicMedications(data.chronic_medications || "");
       }
       setLoading(false);
     };
