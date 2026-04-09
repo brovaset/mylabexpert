@@ -181,7 +181,18 @@ const HealthTimeline = () => {
           <h1 className="text-2xl font-bold font-heading">Health Journey</h1>
         </div>
         <p className="text-sm text-muted-foreground mb-8">
-          Your complete health timeline — lab results, doctor visits, and care plans in one view.
+          {events.length === 0
+            ? "Your complete health timeline — lab results, doctor visits, and care plans in one view."
+            : (() => {
+                const labs = events.filter(e => e.type === "lab_upload").length;
+                const visits = events.filter(e => e.type === "visit_recap").length;
+                const plans = events.filter(e => e.type === "follow_up").length;
+                const parts: string[] = [];
+                if (labs > 0) parts.push(`${labs} lab ${labs === 1 ? "result" : "results"}`);
+                if (visits > 0) parts.push(`${visits} doctor ${visits === 1 ? "visit" : "visits"}`);
+                if (plans > 0) parts.push(`${plans} care ${plans === 1 ? "plan" : "plans"}`);
+                return `Your journey so far — ${parts.join(", ")}.`;
+              })()}
         </p>
 
         {loading ? (
