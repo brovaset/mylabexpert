@@ -32,6 +32,11 @@ const Profile = () => {
   const [heightIn, setHeightIn] = useState("");
   const [weightLbs, setWeightLbs] = useState("");
   const [dailyWaterLiters, setDailyWaterLiters] = useState("");
+  const [bpSystolic, setBpSystolic] = useState("");
+  const [bpDiastolic, setBpDiastolic] = useState("");
+  const [smokingStatus, setSmokingStatus] = useState("");
+  const [diabeticStatus, setDiabeticStatus] = useState("");
+  const [chronicMedications, setChronicMedications] = useState("");
 
   useEffect(() => {
     const load = async () => {
