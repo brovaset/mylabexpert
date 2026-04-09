@@ -97,6 +97,10 @@ serve(async (req) => {
     const heightCm = formData.get("height_cm") as string | null;
     const weightKg = formData.get("weight_kg") as string | null;
     const dailyWaterLiters = formData.get("daily_water_liters") as string | null;
+    const bloodPressure = formData.get("blood_pressure") as string | null;
+    const smokingStatus = formData.get("smoking_status") as string | null;
+    const diabeticStatus = formData.get("diabetic_status") as string | null;
+    const chronicMedications = formData.get("chronic_medications") as string | null;
     if (!file) {
       return jsonResponse({ error: "No file provided" }, 400);
     }
