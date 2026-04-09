@@ -307,6 +307,69 @@ const Profile = () => {
               </div>
             </div>
 
+            {/* Medical Context */}
+            <div className="border-t pt-6 mt-6">
+              <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Medical Context</h2>
+              <p className="text-xs text-muted-foreground mb-4">Helps the AI interpret your lab results more accurately based on your health baseline.</p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Blood Pressure</Label>
+                  <div className="flex gap-2 items-center">
+                    <Input type="number" min="60" max="250" value={bpSystolic} onChange={(e) => setBpSystolic(e.target.value)} placeholder="Systolic" />
+                    <span className="text-muted-foreground font-bold">/</span>
+                    <Input type="number" min="30" max="150" value={bpDiastolic} onChange={(e) => setBpDiastolic(e.target.value)} placeholder="Diastolic" />
+                  </div>
+                  <p className="text-xs text-muted-foreground">e.g. 120 / 80 mmHg</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="smoking">Smoking / Vaping Status</Label>
+                  <Select value={smokingStatus} onValueChange={setSmokingStatus}>
+                    <SelectTrigger id="smoking">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="never">Never</SelectItem>
+                      <SelectItem value="former_smoker">Former Smoker</SelectItem>
+                      <SelectItem value="current_smoker">Current Smoker</SelectItem>
+                      <SelectItem value="current_vaper">Current Vaper</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                <div className="space-y-2">
+                  <Label htmlFor="diabetic">Diabetic Status</Label>
+                  <Select value={diabeticStatus} onValueChange={setDiabeticStatus}>
+                    <SelectTrigger id="diabetic">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="pre_diabetic">Pre-diabetic</SelectItem>
+                      <SelectItem value="type_1">Type 1</SelectItem>
+                      <SelectItem value="type_2">Type 2</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-2 mt-4">
+                <Label htmlFor="medications">Chronic Medications</Label>
+                <Textarea
+                  id="medications"
+                  value={chronicMedications}
+                  onChange={(e) => setChronicMedications(e.target.value)}
+                  placeholder="e.g. Metformin, Lisinopril, Birth Control..."
+                  className="min-h-[80px]"
+                  maxLength={500}
+                />
+                <p className="text-xs text-muted-foreground">List medications you take regularly. This helps explain certain borderline results.</p>
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" maxLength={255} />
