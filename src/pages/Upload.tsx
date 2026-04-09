@@ -361,21 +361,25 @@ const UploadPage = () => {
               <div className="flex items-center justify-between mb-6 gap-3 flex-wrap sticky top-0 z-10 bg-background/95 backdrop-blur-sm py-3 -mx-6 px-6">
                 <h2 className="text-xl font-bold font-heading">Your Results</h2>
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant={isSaved ? "secondary" : "default"}
-                    size="sm"
-                    className="rounded-full"
-                    onClick={handleSave}
-                    disabled={isSaving || isSaved}
-                  >
-                    {isSaving ? (
-                      <><Loader2 className="w-4 h-4 animate-spin" />Saving...</>
-                    ) : isSaved ? (
-                      <><Check className="w-4 h-4" />Saved</>
-                    ) : (
-                      <><Save className="w-4 h-4" />{session ? "Save to History" : "Sign in to Save"}</>
-                    )}
-                  </Button>
+                  {isSaved ? (
+                    <span className="flex items-center gap-1 text-sm text-success font-medium px-3 py-1.5 rounded-full bg-success/10">
+                      <Check className="w-4 h-4" /> Auto-saved
+                    </span>
+                  ) : (
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="rounded-full"
+                      onClick={handleSave}
+                      disabled={isSaving}
+                    >
+                      {isSaving ? (
+                        <><Loader2 className="w-4 h-4 animate-spin" />Saving...</>
+                      ) : (
+                        <><Save className="w-4 h-4" />Sign in to Save</>
+                      )}
+                    </Button>
+                  )}
                   <Button variant="outline" size="sm" onClick={resetUpload}>
                     Upload Another
                   </Button>
