@@ -52,8 +52,12 @@ serve(async (req) => {
       bioParts.push(`BMI: ${bmi} kg/m²`);
     }
     if (biometrics?.daily_water_liters) bioParts.push(`Daily water intake: ${biometrics.daily_water_liters} liters`);
+    if (biometrics?.blood_pressure) bioParts.push(`Blood pressure: ${biometrics.blood_pressure} mmHg`);
+    if (biometrics?.smoking_status && biometrics.smoking_status !== "never") bioParts.push(`Smoking/vaping: ${biometrics.smoking_status.replace(/_/g, " ")}`);
+    if (biometrics?.diabetic_status && biometrics.diabetic_status !== "none") bioParts.push(`Diabetic status: ${biometrics.diabetic_status.replace(/_/g, " ")}`);
+    if (biometrics?.chronic_medications) bioParts.push(`Medications: ${biometrics.chronic_medications}`);
     const bioContext = bioParts.length > 0
-      ? `\n\nPatient biometrics: ${bioParts.join(", ")}. Use these to personalize lifestyle advice (e.g., hydration goals based on weight, exercise suggestions appropriate for BMI, caloric context).`
+      ? `\n\nPatient biometrics: ${bioParts.join(", ")}. Use these to personalize lifestyle advice (e.g., hydration goals based on weight, exercise suggestions appropriate for BMI, caloric context). If the patient is on medications, ensure lifestyle tips don't conflict with them. If they smoke, include cessation encouragement. If diabetic, tailor dietary advice accordingly.`
       : "";
 
     const systemPrompt = `You are a caring health coach and patient advocate. Based on a patient's lab results and notes from their doctor visit, generate a personalized "Care Plan Summary" with actionable follow-up tips.${bioContext}

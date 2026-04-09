@@ -91,9 +91,13 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          blood_pressure_diastolic: number | null
+          blood_pressure_systolic: number | null
+          chronic_medications: string | null
           created_at: string
           daily_water_liters: number | null
           date_of_birth: string | null
+          diabetic_status: string | null
           email: string
           ethnicity: string | null
           first_name: string
@@ -102,15 +106,20 @@ export type Database = {
           last_name: string
           phone: string
           sex: string | null
+          smoking_status: string | null
           updated_at: string
           user_id: string
           weight_kg: number | null
         }
         Insert: {
           avatar_url?: string | null
+          blood_pressure_diastolic?: number | null
+          blood_pressure_systolic?: number | null
+          chronic_medications?: string | null
           created_at?: string
           daily_water_liters?: number | null
           date_of_birth?: string | null
+          diabetic_status?: string | null
           email?: string
           ethnicity?: string | null
           first_name?: string
@@ -119,15 +128,20 @@ export type Database = {
           last_name?: string
           phone?: string
           sex?: string | null
+          smoking_status?: string | null
           updated_at?: string
           user_id: string
           weight_kg?: number | null
         }
         Update: {
           avatar_url?: string | null
+          blood_pressure_diastolic?: number | null
+          blood_pressure_systolic?: number | null
+          chronic_medications?: string | null
           created_at?: string
           daily_water_liters?: number | null
           date_of_birth?: string | null
+          diabetic_status?: string | null
           email?: string
           ethnicity?: string | null
           first_name?: string
@@ -136,6 +150,7 @@ export type Database = {
           last_name?: string
           phone?: string
           sex?: string | null
+          smoking_status?: string | null
           updated_at?: string
           user_id?: string
           weight_kg?: number | null

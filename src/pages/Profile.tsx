@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Camera, Loader2, LogOut, Save, User } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, LogOut, Save, User, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,6 +32,11 @@ const Profile = () => {
   const [heightIn, setHeightIn] = useState("");
   const [weightLbs, setWeightLbs] = useState("");
   const [dailyWaterLiters, setDailyWaterLiters] = useState("");
+  const [bpSystolic, setBpSystolic] = useState("");
+  const [bpDiastolic, setBpDiastolic] = useState("");
+  const [smokingStatus, setSmokingStatus] = useState("");
+  const [diabeticStatus, setDiabeticStatus] = useState("");
+  const [chronicMedications, setChronicMedications] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -65,6 +71,11 @@ const Profile = () => {
           setWeightLbs(Math.round(data.weight_kg * 2.20462).toString());
         }
         setDailyWaterLiters(data.daily_water_liters?.toString() || "");
+        setBpSystolic(data.blood_pressure_systolic?.toString() || "");
+        setBpDiastolic(data.blood_pressure_diastolic?.toString() || "");
+        setSmokingStatus(data.smoking_status || "");
+        setDiabeticStatus(data.diabetic_status || "");
+        setChronicMedications(data.chronic_medications || "");
       }
       setLoading(false);
     };
@@ -102,7 +113,12 @@ const Profile = () => {
         height_cm: (heightFt || heightIn) ? Math.round(((parseFloat(heightFt || "0") * 12) + parseFloat(heightIn || "0")) * 2.54 * 10) / 10 : null,
         weight_kg: weightLbs ? Math.round(parseFloat(weightLbs) / 2.20462 * 10) / 10 : null,
         daily_water_liters: dailyWaterLiters ? parseFloat(dailyWaterLiters) : null,
-      })
+        blood_pressure_systolic: bpSystolic ? parseInt(bpSystolic) : null,
+        blood_pressure_diastolic: bpDiastolic ? parseInt(bpDiastolic) : null,
+        smoking_status: smokingStatus || null,
+        diabetic_status: diabeticStatus || null,
+        chronic_medications: chronicMedications || null,
+      } as any)
       .eq("user_id", userId);
 
     if (error) {
@@ -288,6 +304,69 @@ const Profile = () => {
               <div className="space-y-2 mt-4">
                 <Label htmlFor="water">Daily Water (L)</Label>
                 <Input id="water" type="number" min="0" max="20" step="0.1" value={dailyWaterLiters} onChange={(e) => setDailyWaterLiters(e.target.value)} placeholder="e.g. 2.5" />
+              </div>
+            </div>
+
+            {/* Medical Context */}
+            <div className="border-t pt-6 mt-6">
+              <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Medical Context</h2>
+              <p className="text-xs text-muted-foreground mb-4">Helps the AI interpret your lab results more accurately based on your health baseline.</p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Blood Pressure</Label>
+                  <div className="flex gap-2 items-center">
+                    <Input type="number" min="60" max="250" value={bpSystolic} onChange={(e) => setBpSystolic(e.target.value)} placeholder="Systolic" />
+                    <span className="text-muted-foreground font-bold">/</span>
+                    <Input type="number" min="30" max="150" value={bpDiastolic} onChange={(e) => setBpDiastolic(e.target.value)} placeholder="Diastolic" />
+                  </div>
+                  <p className="text-xs text-muted-foreground">e.g. 120 / 80 mmHg</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="smoking">Smoking / Vaping Status</Label>
+                  <Select value={smokingStatus} onValueChange={setSmokingStatus}>
+                    <SelectTrigger id="smoking">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="never">Never</SelectItem>
+                      <SelectItem value="former_smoker">Former Smoker</SelectItem>
+                      <SelectItem value="current_smoker">Current Smoker</SelectItem>
+                      <SelectItem value="current_vaper">Current Vaper</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                <div className="space-y-2">
+                  <Label htmlFor="diabetic">Diabetic Status</Label>
+                  <Select value={diabeticStatus} onValueChange={setDiabeticStatus}>
+                    <SelectTrigger id="diabetic">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="pre_diabetic">Pre-diabetic</SelectItem>
+                      <SelectItem value="type_1">Type 1</SelectItem>
+                      <SelectItem value="type_2">Type 2</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-2 mt-4">
+                <Label htmlFor="medications">Chronic Medications</Label>
+                <Textarea
+                  id="medications"
+                  value={chronicMedications}
+                  onChange={(e) => setChronicMedications(e.target.value)}
+                  placeholder="e.g. Metformin, Lisinopril, Birth Control..."
+                  className="min-h-[80px]"
+                  maxLength={500}
+                />
+                <p className="text-xs text-muted-foreground">List medications you take regularly. This helps explain certain borderline results.</p>
               </div>
             </div>
 
