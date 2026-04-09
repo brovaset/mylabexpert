@@ -147,6 +147,40 @@ const UploadPage = () => {
 
       setResults(mapped);
       setDoctorQuestions(data.doctor_questions || []);
+
+      // Auto-save for logged-in users
+      if (session) {
+        try {
+          const { data: upload, error: uploadError } = await supabase
+            .from("lab_uploads")
+            .insert({
+              user_id: session.user.id,
+              file_name: file.name,
+              doctor_questions: data.doctor_questions || [],
+            } as any)
+            .select()
+            .single();
+
+          if (!uploadError && upload) {
+            const resultRows = mapped.map((r) => ({
+              upload_id: upload.id,
+              user_id: session.user.id,
+              test_name: r.testName,
+              value: r.value,
+              unit: r.unit,
+              normal_range: r.normalRange,
+              status: r.status,
+              explanation: r.explanation,
+            }));
+
+            await supabase.from("lab_results").insert(resultRows);
+            setSavedUploadId(upload.id);
+            setIsSaved(true);
+          }
+        } catch {
+          // Silent fail for auto-save; user can still manually save
+        }
+      }
     } catch (error: any) {
       toast({
         title: "Analysis failed",
