@@ -320,7 +320,7 @@ const Profile = () => {
                     <span className="text-muted-foreground font-bold">/</span>
                     <Input type="number" min="30" max="150" value={bpDiastolic} onChange={(e) => setBpDiastolic(e.target.value)} placeholder="Diastolic" />
                   </div>
-                  <p className="text-xs text-muted-foreground">e.g. 120 / 80 mmHg</p>
+                  <p className="text-xs text-muted-foreground">e.g. 120 / 80 mmHg — Combined with cholesterol, this determines cardiovascular risk priority.</p>
                 </div>
 
                 <div className="space-y-2">
@@ -336,6 +336,7 @@ const Profile = () => {
                       <SelectItem value="current_vaper">Current Vaper</SelectItem>
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-muted-foreground">Smoking elevates WBC &amp; CRP — helps distinguish lifestyle effects from infections.</p>
                 </div>
               </div>
 
@@ -353,6 +354,7 @@ const Profile = () => {
                       <SelectItem value="type_2">Type 2</SelectItem>
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-muted-foreground">A glucose of 110 mg/dL is "pre-diabetic" for most, but may be great for a diagnosed diabetic.</p>
                 </div>
               </div>
 
@@ -366,7 +368,7 @@ const Profile = () => {
                   className="min-h-[80px]"
                   maxLength={500}
                 />
-                <p className="text-xs text-muted-foreground">List medications you take regularly. This helps explain certain borderline results.</p>
+                <p className="text-xs text-muted-foreground">Statins, birth control, ibuprofen, etc. can alter liver &amp; kidney markers — helps explain borderline results.</p>
               </div>
             </div>
 
