@@ -74,30 +74,30 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <header className="px-4 sm:px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
-        <h2 className="text-xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></h2>
+      <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
+        <h2 className="text-2xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-base font-normal text-muted-foreground">My Lab Expert</span></h2>
         <div className="flex items-center gap-1 sm:gap-2">
           {session ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="w-5 h-5" />
+                <Button variant="ghost" size="icon" className="h-11 w-11">
+                  <Menu className="w-6 h-6" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => navigate("/history")}>
+              <DropdownMenuContent align="end" className="min-w-[180px]">
+                <DropdownMenuItem onClick={() => navigate("/history")} className="py-3 text-base">
                   My History
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/timeline")}>
+                <DropdownMenuItem onClick={() => navigate("/timeline")} className="py-3 text-base">
                   Journey
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/profile")}>
+                <DropdownMenuItem onClick={() => navigate("/profile")} className="py-3 text-base">
                   My Profile
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
+            <Button variant="ghost" size="default" className="text-base" onClick={() => navigate("/auth")}>
               Sign In
             </Button>
           )}
@@ -113,20 +113,20 @@ const Index = () => {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="max-w-6xl mx-auto w-full px-4 sm:px-6">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
-                <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <UserCircle className="w-5 h-5 text-primary shrink-0" />
-                   <p className="text-sm text-foreground">
+            <div className="max-w-6xl mx-auto w-full px-5 sm:px-8">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-4">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <UserCircle className="w-6 h-6 text-primary shrink-0" />
+                  <p className="text-base text-foreground leading-relaxed">
                     <strong>Complete your profile</strong> — your age, blood pressure, smoking status, medications &amp; more help the AI flag what's truly abnormal <em>for you</em>.
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                  <Button size="sm" variant="outline" className="rounded-full text-xs" onClick={() => navigate("/profile")}>
+                <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+                  <Button size="default" variant="outline" className="rounded-full text-sm" onClick={() => navigate("/profile")}>
                     Go to Profile
                   </Button>
-                  <button onClick={() => setShowProfileBanner(false)} className="p-1 rounded-full hover:bg-muted">
-                    <X className="w-3.5 h-3.5 text-muted-foreground" />
+                  <button onClick={() => setShowProfileBanner(false)} className="p-2 rounded-full hover:bg-muted">
+                    <X className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </div>
               </div>
@@ -136,29 +136,29 @@ const Index = () => {
       </AnimatePresence>
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6">
+      <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-16"
+          className="text-center max-w-2xl mx-auto mb-16 mt-8"
         >
-          <h1 className="text-4xl md:text-5xl font-extrabold font-heading text-foreground mb-4 leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-foreground mb-5 leading-tight">
             Understand your lab results,{" "}
             <span className="text-primary">simply.</span>
           </h1>
-          <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto">
+          <p className="text-lg sm:text-xl text-muted-foreground mb-10 max-w-lg mx-auto leading-relaxed">
             Upload your lab report, get plain-language explanations, get
             questions to ask your doctor, and track trends over time — no
             medical degree required.
           </p>
           <Button
             size="lg"
-            className="rounded-full px-8 py-6 text-base font-semibold gap-2"
+            className="rounded-full px-10 py-7 text-lg font-semibold gap-3 shadow-md"
             onClick={() => navigate("/upload")}
           >
             Upload Your Lab Results
-            <ArrowRight className="w-5 h-5" />
+            <ArrowRight className="w-6 h-6" />
           </Button>
         </motion.div>
 
@@ -167,27 +167,27 @@ const Index = () => {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="w-full max-w-4xl mx-auto mb-20"
+          className="w-full max-w-5xl mx-auto mb-20"
         >
-          <h2 className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-10">
+          <h2 className="text-center text-sm sm:text-base font-semibold uppercase tracking-widest text-muted-foreground mb-10">
             How it works
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-5">
             {steps.map((step, i) => (
               <motion.div
                 key={step.title}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 + i * 0.15 }}
-                className="flex flex-col items-center text-center bg-card rounded-xl p-4 shadow-sm border"
+                className="flex flex-col items-center text-center bg-card rounded-2xl p-5 sm:p-6 shadow-sm border"
               >
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-3">
-                  <step.icon className="w-5 h-5 text-primary" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                  <step.icon className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="font-bold text-sm mb-1 font-heading">
+                <h3 className="font-bold text-base mb-1.5 font-heading">
                   {step.title}
                 </h3>
-                <p className="text-muted-foreground text-xs leading-snug">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   {step.description}
                 </p>
               </motion.div>
@@ -197,10 +197,10 @@ const Index = () => {
       </main>
 
       {/* Disclaimer */}
-      <footer className="px-6 py-8 text-center border-t bg-destructive/5">
-        <div className="max-w-2xl mx-auto flex items-start gap-3 text-left">
-          <span className="text-2xl leading-none mt-0.5">⚕️</span>
-          <p className="text-sm text-foreground">
+      <footer className="px-5 sm:px-8 py-10 text-center border-t bg-destructive/5">
+        <div className="max-w-2xl mx-auto flex items-start gap-4 text-left">
+          <span className="text-3xl leading-none mt-0.5">⚕️</span>
+          <p className="text-base text-foreground leading-relaxed">
             <strong className="text-destructive">Medical Disclaimer:</strong> MyLEx provides
             AI-generated explanations for educational purposes only. It is not a
             substitute for professional medical advice, diagnosis, or treatment.
