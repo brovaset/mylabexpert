@@ -37,6 +37,7 @@ const Profile = () => {
   const [smokingStatus, setSmokingStatus] = useState("");
   const [diabeticStatus, setDiabeticStatus] = useState("");
   const [chronicMedications, setChronicMedications] = useState("");
+  const [allergies, setAllergies] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -76,6 +77,7 @@ const Profile = () => {
         setSmokingStatus(data.smoking_status || "");
         setDiabeticStatus(data.diabetic_status || "");
         setChronicMedications(data.chronic_medications || "");
+        setAllergies(data.allergies || "");
       }
       setLoading(false);
     };
@@ -118,6 +120,7 @@ const Profile = () => {
         smoking_status: smokingStatus || null,
         diabetic_status: diabeticStatus || null,
         chronic_medications: chronicMedications || null,
+        allergies: allergies || null,
       } as any)
       .eq("user_id", userId);
 
@@ -369,6 +372,19 @@ const Profile = () => {
                   maxLength={500}
                 />
                 <p className="text-xs text-muted-foreground">Statins, birth control, ibuprofen, etc. can alter liver &amp; kidney markers — helps explain borderline results.</p>
+              </div>
+
+              <div className="space-y-2 mt-4">
+                <Label htmlFor="allergies">Known Allergies</Label>
+                <Textarea
+                  id="allergies"
+                  value={allergies}
+                  onChange={(e) => setAllergies(e.target.value)}
+                  placeholder="e.g. Penicillin, Sulfa drugs, Latex, Peanuts..."
+                  className="min-h-[80px]"
+                  maxLength={500}
+                />
+                <p className="text-xs text-muted-foreground">Drug &amp; food allergies help the AI avoid suggesting contraindicated follow-ups or treatments.</p>
               </div>
             </div>
 

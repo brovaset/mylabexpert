@@ -156,7 +156,7 @@ const VisitRecap = () => {
       if (session) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters, blood_pressure_systolic, blood_pressure_diastolic, smoking_status, diabetic_status, chronic_medications")
+          .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters, blood_pressure_systolic, blood_pressure_diastolic, smoking_status, diabetic_status, chronic_medications, allergies")
           .eq("user_id", session.user.id)
           .maybeSingle();
         if (profile) {
@@ -173,6 +173,7 @@ const VisitRecap = () => {
           if ((profile as any).smoking_status) biometrics.smoking_status = (profile as any).smoking_status;
           if ((profile as any).diabetic_status) biometrics.diabetic_status = (profile as any).diabetic_status;
           if ((profile as any).chronic_medications) biometrics.chronic_medications = (profile as any).chronic_medications;
+          if ((profile as any).allergies) biometrics.allergies = (profile as any).allergies;
         }
       }
 
