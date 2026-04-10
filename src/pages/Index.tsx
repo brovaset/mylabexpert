@@ -53,11 +53,11 @@ const Index = () => {
     if (!session) { setShowProfileBanner(false); return; }
     supabase
       .from("profiles")
-      .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters")
+      .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters, blood_pressure_systolic, blood_pressure_diastolic, smoking_status, diabetic_status, chronic_medications")
       .eq("user_id", session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity || !data.height_cm || !data.weight_kg || !data.daily_water_liters)) {
+        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity || !data.height_cm || !data.weight_kg || !data.daily_water_liters || !data.blood_pressure_systolic || !data.blood_pressure_diastolic || !data.smoking_status || !data.diabetic_status || !data.chronic_medications)) {
           setShowProfileBanner(true);
         } else {
           setShowProfileBanner(false);
@@ -104,8 +104,8 @@ const Index = () => {
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                   <UserCircle className="w-5 h-5 text-primary shrink-0" />
-                  <p className="text-sm text-foreground">
-                    <strong>Complete your profile</strong> for demographically-adjusted lab results.
+                   <p className="text-sm text-foreground">
+                    <strong>Complete your profile</strong> — your age, blood pressure, smoking status, medications &amp; more help the AI flag what's truly abnormal <em>for you</em>.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
