@@ -101,6 +101,7 @@ serve(async (req) => {
     const smokingStatus = formData.get("smoking_status") as string | null;
     const diabeticStatus = formData.get("diabetic_status") as string | null;
     const chronicMedications = formData.get("chronic_medications") as string | null;
+    const allergies = formData.get("allergies") as string | null;
     if (!file) {
       return jsonResponse({ error: "No file provided" }, 400);
     }
@@ -154,12 +155,14 @@ serve(async (req) => {
     if (smokingStatus) bioParts.push(`Smoking/vaping status: ${smokingStatus.replace(/_/g, " ")}`);
     if (diabeticStatus && diabeticStatus !== "none") bioParts.push(`Diabetic status: ${diabeticStatus.replace(/_/g, " ")}`);
     if (chronicMedications) bioParts.push(`Chronic medications: ${chronicMedications}`);
+    if (allergies) bioParts.push(`Known allergies: ${allergies}`);
 
     const medicalContextParts: string[] = [];
     if (bloodPressure) medicalContextParts.push("- Blood pressure context: High BP combined with abnormal lipids/glucose significantly increases cardiovascular risk assessment. Low BP may cause lightheadedness-related symptoms the patient reports.");
     if (smokingStatus && smokingStatus !== "never") medicalContextParts.push("- Smoking/vaping can chronically elevate WBC counts, CRP, fibrinogen, and certain inflammatory markers. Account for this before suggesting infection or inflammation as a cause.");
     if (diabeticStatus && diabeticStatus !== "none") medicalContextParts.push(`- Patient is ${diabeticStatus.replace(/_/g, " ")}. Interpret glucose, HbA1c, and metabolic markers relative to their diabetic baseline — a value that's 'pre-diabetic' for a healthy person might be 'well-controlled' for a diagnosed diabetic.`);
     if (chronicMedications) medicalContextParts.push(`- Patient takes: ${chronicMedications}. Common drug effects: Statins can elevate liver enzymes (ALT/AST); metformin affects B12 levels; birth control can alter lipids and clotting factors; NSAIDs affect kidney markers; diuretics alter electrolytes. Note when a borderline result may be a known medication side effect.`);
+    if (allergies) medicalContextParts.push(`- Patient has known allergies: ${allergies}. Keep these in mind when suggesting potential treatments or follow-up tests that might involve allergens.`);
 
     const medicalContext = medicalContextParts.length > 0
       ? `\n\n## Medical Context\n${medicalContextParts.join("\n")}`
