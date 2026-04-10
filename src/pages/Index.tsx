@@ -53,11 +53,11 @@ const Index = () => {
     if (!session) { setShowProfileBanner(false); return; }
     supabase
       .from("profiles")
-      .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters, blood_pressure_systolic, blood_pressure_diastolic, smoking_status, diabetic_status, chronic_medications")
+      .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters, blood_pressure_systolic, blood_pressure_diastolic, smoking_status, diabetic_status, chronic_medications, allergies")
       .eq("user_id", session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity || !data.height_cm || !data.weight_kg || !data.daily_water_liters || !data.blood_pressure_systolic || !data.blood_pressure_diastolic || !data.smoking_status || !data.diabetic_status || !data.chronic_medications)) {
+        if (data && (!data.date_of_birth || !data.sex || !data.ethnicity || !data.height_cm || !data.weight_kg || !data.daily_water_liters || !data.blood_pressure_systolic || !data.blood_pressure_diastolic || !data.smoking_status || !data.diabetic_status || !data.chronic_medications || !data.allergies)) {
           setShowProfileBanner(true);
         } else {
           setShowProfileBanner(false);

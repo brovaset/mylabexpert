@@ -89,7 +89,7 @@ const UploadPage = () => {
       if (session) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters, blood_pressure_systolic, blood_pressure_diastolic, smoking_status, diabetic_status, chronic_medications")
+          .select("date_of_birth, sex, ethnicity, height_cm, weight_kg, daily_water_liters, blood_pressure_systolic, blood_pressure_diastolic, smoking_status, diabetic_status, chronic_medications, allergies")
           .eq("user_id", session.user.id)
           .maybeSingle();
 
@@ -109,6 +109,7 @@ const UploadPage = () => {
           if ((profile as any).smoking_status) formData.append("smoking_status", (profile as any).smoking_status);
           if ((profile as any).diabetic_status) formData.append("diabetic_status", (profile as any).diabetic_status);
           if ((profile as any).chronic_medications) formData.append("chronic_medications", (profile as any).chronic_medications);
+          if ((profile as any).allergies) formData.append("allergies", (profile as any).allergies);
         }
       }
 
