@@ -90,6 +90,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          allergies: string | null
           avatar_url: string | null
           blood_pressure_diastolic: number | null
           blood_pressure_systolic: number | null
@@ -112,6 +113,7 @@ export type Database = {
           weight_kg: number | null
         }
         Insert: {
+          allergies?: string | null
           avatar_url?: string | null
           blood_pressure_diastolic?: number | null
           blood_pressure_systolic?: number | null
@@ -134,6 +136,7 @@ export type Database = {
           weight_kg?: number | null
         }
         Update: {
+          allergies?: string | null
           avatar_url?: string | null
           blood_pressure_diastolic?: number | null
           blood_pressure_systolic?: number | null
