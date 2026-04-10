@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircle, X } from "lucide-react";
+import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircle, X, Menu } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,17 +78,24 @@ const Index = () => {
         <h2 className="text-xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></h2>
         <div className="flex items-center gap-1 sm:gap-2">
           {session ? (
-            <>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
-                My History
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/timeline")}>
-                Journey
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
-                My Profile
-              </Button>
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => navigate("/history")}>
+                  My History
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/timeline")}>
+                  Journey
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/profile")}>
+                  My Profile
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
               Sign In
