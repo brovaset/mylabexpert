@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircle, X, Menu } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import BottomNav from "@/components/BottomNav";
 
 const steps = [
   {
@@ -72,36 +67,15 @@ const Index = () => {
   }, [session]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col pb-20">
       {/* Header */}
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
         <h2 className="text-2xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-base font-normal text-muted-foreground">My Lab Expert</span></h2>
-        <div className="flex items-center gap-1 sm:gap-2">
-          {session ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-11 w-11">
-                  <Menu className="w-6 h-6" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[180px]">
-                <DropdownMenuItem onClick={() => navigate("/history")} className="py-3 text-base">
-                  My History
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/timeline")} className="py-3 text-base">
-                  Journey
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/profile")} className="py-3 text-base">
-                  My Profile
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button variant="ghost" size="default" className="text-base" onClick={() => navigate("/auth")}>
-              Sign In
-            </Button>
-          )}
-        </div>
+        {!session && (
+          <Button variant="ghost" size="default" className="text-base" onClick={() => navigate("/auth")}>
+            Sign In
+          </Button>
+        )}
       </header>
 
       {/* Profile completion banner */}
@@ -208,6 +182,8 @@ const Index = () => {
           </p>
         </div>
       </footer>
+
+      {session && <BottomNav />}
     </div>
   );
 };
