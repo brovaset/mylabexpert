@@ -196,16 +196,16 @@ const History = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
+      <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-5 h-5" />
           <span className="text-xl font-bold text-primary font-heading">MyLEx <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></span>
         </button>
       </header>
 
-      <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
-        <h1 className="text-2xl md:text-3xl font-bold font-heading mb-2">Your History</h1>
-        <p className="text-muted-foreground mb-6">View past lab results and track changes over time.</p>
+      <main className="flex-1 px-5 sm:px-8 py-8 max-w-3xl mx-auto w-full">
+        <h1 className="text-3xl md:text-4xl font-bold font-heading mb-3">Your History</h1>
+        <p className="text-base sm:text-lg text-muted-foreground mb-6 leading-relaxed">View past lab results and track changes over time.</p>
 
         {/* Tab navigation */}
         {!loading && uploads.length > 0 && !selectedUpload && (
@@ -234,8 +234,8 @@ const History = () => {
           <div className="text-center py-20 text-muted-foreground">Loading...</div>
         ) : uploads.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-muted-foreground mb-4">No saved lab results yet.</p>
-            <Button onClick={() => navigate("/upload")} className="rounded-full">
+                <p className="text-base text-muted-foreground mb-4">No saved lab results yet.</p>
+            <Button onClick={() => navigate("/upload")} className="rounded-full px-8 py-6 text-base">
               Upload Your First Lab Result
             </Button>
           </div>
@@ -315,7 +315,7 @@ const History = () => {
                 {trends.length > 0 && (
                   <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
                     <div className="flex items-center justify-between mb-4">
-                      <h2 className="text-lg font-bold font-heading">Quick Trends</h2>
+                      <h2 className="text-xl font-bold font-heading">Quick Trends</h2>
                       <Button variant="ghost" size="sm" onClick={() => setViewMode("tracking")} className="text-xs">
                         View details <ChevronRight className="w-3 h-3 ml-1" />
                       </Button>
@@ -338,10 +338,10 @@ const History = () => {
                   </motion.section>
                 )}
 
-                <h2 className="text-lg font-bold font-heading mb-4">Past Uploads</h2>
+                <h2 className="text-xl font-bold font-heading mb-4">Past Uploads</h2>
                 <div className="space-y-3">
                   {uploads.map((u) => (
-                    <div key={u.id} className="w-full bg-card rounded-xl border p-4 flex items-center justify-between hover:border-primary/40 transition-colors text-left">
+                    <div key={u.id} className="w-full bg-card rounded-2xl border p-5 flex items-center justify-between hover:border-primary/40 transition-colors text-left">
                       <button
                         onClick={() => setSelectedUpload(u.id)}
                         className="flex items-center gap-3 flex-1 min-w-0"

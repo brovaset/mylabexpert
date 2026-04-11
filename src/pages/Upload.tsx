@@ -256,22 +256,22 @@ const UploadPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="px-6 py-4 flex items-center justify-between max-w-6xl mx-auto w-full">
+      <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-5 h-5" />
           <span className="text-xl font-bold text-primary font-heading">MyLEx</span>
         </button>
       </header>
 
-      <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
+      <main className="flex-1 px-5 sm:px-8 py-8 max-w-3xl mx-auto w-full">
         <motion.h1
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="text-2xl md:text-3xl font-bold font-heading mb-2"
+          className="text-3xl md:text-4xl font-bold font-heading mb-3"
         >
           Upload Your Lab Results
         </motion.h1>
-        <p className="text-muted-foreground mb-8">
+        <p className="text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed">
           Upload a photo or PDF of your lab report and we'll explain it for you.
         </p>
 
@@ -286,8 +286,8 @@ const UploadPage = () => {
               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                 <Loader2 className="w-8 h-8 text-primary animate-spin" />
               </div>
-              <h2 className="text-lg font-bold font-heading mb-1">Analyzing your lab report</h2>
-              <p className="text-sm text-muted-foreground">
+              <h2 className="text-xl font-bold font-heading mb-1">Analyzing your lab report</h2>
+              <p className="text-base text-muted-foreground">
                 Our AI is reading and interpreting your results…
               </p>
               <Progress value={undefined} className="w-48 mt-4 h-2 [&>div]:animate-pulse" />
@@ -344,15 +344,15 @@ const UploadPage = () => {
               ) : (
                 <>
                   <UploadIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="font-semibold text-foreground mb-1">Drag & drop your file here</p>
-                  <p className="text-sm text-muted-foreground">or click to browse · Images, PDF, Word, Excel, CSV</p>
+                  <p className="font-semibold text-lg text-foreground mb-1">Drag & drop your file here</p>
+                  <p className="text-base text-muted-foreground">or click to browse · Images, PDF, Word, Excel, CSV</p>
                 </>
               )}
             </div>
 
             {file && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 flex justify-center">
-                <Button size="lg" className="rounded-full px-8" onClick={handleAnalyze}>
+                <Button size="lg" className="rounded-full px-10 py-6 text-base" onClick={handleAnalyze}>
                   Analyze My Results
                 </Button>
               </motion.div>
@@ -364,7 +364,7 @@ const UploadPage = () => {
           {results && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
               <div className="flex items-center justify-between mb-6 gap-3 flex-wrap sticky top-0 z-10 bg-background/95 backdrop-blur-sm py-3 -mx-6 px-6">
-                <h2 className="text-xl font-bold font-heading">Your Results</h2>
+                <h2 className="text-2xl font-bold font-heading">Your Results</h2>
                 <div className="flex items-center gap-2">
                   {isSaved ? (
                     <span className="flex items-center gap-1 text-sm text-success font-medium px-3 py-1.5 rounded-full bg-success/10">
@@ -416,8 +416,8 @@ const UploadPage = () => {
                 </motion.div>
               )}
 
-              <div className="mt-8 p-4 rounded-xl bg-secondary/50 border">
-                <p className="text-xs text-muted-foreground">
+              <div className="mt-8 p-5 rounded-2xl bg-secondary/50 border">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   ⚕️ <strong>Disclaimer:</strong> These explanations are AI-generated for educational purposes only. Always consult a qualified healthcare provider for medical advice.
                 </p>
               </div>
