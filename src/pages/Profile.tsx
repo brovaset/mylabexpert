@@ -187,16 +187,16 @@ const Profile = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="px-6 py-4 flex items-center justify-between max-w-2xl mx-auto w-full">
+      <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-2xl mx-auto w-full">
         <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-5 h-5" />
           <span className="text-xl font-bold text-primary font-heading">MyLEx <span className="text-sm font-normal text-muted-foreground">My Lab Expert</span></span>
         </button>
       </header>
 
-      <main className="max-w-2xl mx-auto px-6 pb-16">
+      <main className="max-w-2xl mx-auto px-5 sm:px-8 pb-16">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <h1 className="text-2xl font-bold font-heading text-foreground mb-8">My Profile</h1>
+          <h1 className="text-3xl md:text-4xl font-bold font-heading text-foreground mb-8">My Profile</h1>
 
           {/* Avatar */}
           <div className="flex flex-col items-center mb-10">
@@ -242,8 +242,8 @@ const Profile = () => {
 
             {/* Demographic Info */}
             <div className="border-t pt-6 mt-6">
-              <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Demographic Information</h2>
-              <p className="text-xs text-muted-foreground mb-4">Used to provide age/sex/ethnicity-adjusted lab result comparisons.</p>
+              <h2 className="text-xl font-semibold font-heading text-foreground mb-1">Demographic Information</h2>
+              <p className="text-sm text-muted-foreground mb-4 leading-relaxed">Used to provide age/sex/ethnicity-adjusted lab result comparisons.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="dob">Date of Birth</Label>
@@ -285,8 +285,8 @@ const Profile = () => {
 
             {/* Biometrics */}
             <div className="border-t pt-6 mt-6">
-              <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Biometrics</h2>
-              <p className="text-xs text-muted-foreground mb-4">Helps provide more personalized health insights.</p>
+              <h2 className="text-xl font-semibold font-heading text-foreground mb-1">Biometrics</h2>
+              <p className="text-sm text-muted-foreground mb-4 leading-relaxed">Helps provide more personalized health insights.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Height</Label>
@@ -312,8 +312,8 @@ const Profile = () => {
 
             {/* Medical Context */}
             <div className="border-t pt-6 mt-6">
-              <h2 className="text-lg font-semibold font-heading text-foreground mb-1">Medical Context</h2>
-              <p className="text-xs text-muted-foreground mb-4">Helps the AI interpret your lab results more accurately based on your health baseline.</p>
+              <h2 className="text-xl font-semibold font-heading text-foreground mb-1">Medical Context</h2>
+              <p className="text-sm text-muted-foreground mb-4 leading-relaxed">Helps the AI interpret your lab results more accurately based on your health baseline.</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -397,14 +397,14 @@ const Profile = () => {
               <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 (555) 000-0000" maxLength={20} />
             </div>
 
-            <Button onClick={handleSave} disabled={saving} className="w-full rounded-full gap-2 mt-4">
+            <Button onClick={handleSave} disabled={saving} className="w-full rounded-full gap-2 mt-4 py-6 text-base">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Profile
             </Button>
           </div>
 
           <div className="border-t mt-12 pt-8">
-            <Button variant="outline" className="w-full rounded-full gap-2 text-destructive hover:text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate("/"); }}>
+            <Button variant="outline" className="w-full rounded-full gap-2 py-6 text-base text-destructive hover:text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate("/"); }}>
               <LogOut className="w-4 h-4" /> Sign Out
             </Button>
           </div>
