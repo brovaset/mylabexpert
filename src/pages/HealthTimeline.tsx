@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
+import BottomNav from "@/components/BottomNav";
 
 interface TimelineEvent {
   id: string;
@@ -167,20 +168,20 @@ const HealthTimeline = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <header className="px-6 py-4 flex items-center justify-between max-w-3xl mx-auto w-full">
+    <div className="min-h-screen flex flex-col bg-background pb-20">
+      <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-3xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-5 h-5" />
           <span className="text-xl font-bold text-primary font-heading">MyLEx</span>
         </button>
       </header>
 
-      <main className="flex-1 px-6 py-4 max-w-3xl mx-auto w-full pb-16">
-        <div className="flex items-center gap-2 mb-2">
-          <TrendingUp className="w-5 h-5 text-primary" />
-          <h1 className="text-2xl font-bold font-heading">Health Journey</h1>
+      <main className="flex-1 px-5 sm:px-8 py-4 max-w-3xl mx-auto w-full">
+        <div className="flex items-center gap-2 mb-3">
+          <TrendingUp className="w-6 h-6 text-primary" />
+          <h1 className="text-3xl md:text-4xl font-bold font-heading">Health Journey</h1>
         </div>
-        <p className="text-sm text-muted-foreground mb-8">
+        <p className="text-base text-muted-foreground mb-8 leading-relaxed">
           {events.length === 0
             ? "Your complete health timeline — lab results, doctor visits, and care plans in one view."
             : (() => {
@@ -201,8 +202,8 @@ const HealthTimeline = () => {
           </div>
         ) : events.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-muted-foreground mb-4">No health events yet.</p>
-            <Button onClick={() => navigate("/upload")} className="rounded-full">
+            <p className="text-base text-muted-foreground mb-4">No health events yet.</p>
+            <Button onClick={() => navigate("/upload")} className="rounded-full px-8 py-6 text-base">
               Upload Your First Lab Result
             </Button>
           </div>
@@ -263,6 +264,7 @@ const HealthTimeline = () => {
           </div>
         )}
       </main>
+      <BottomNav />
     </div>
   );
 };
