@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Camera, Loader2, LogOut, Save, User, Plus, X } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -411,7 +410,6 @@ const Profile = () => {
           </div>
         </motion.div>
       </main>
-      
     </div>
   );
 };

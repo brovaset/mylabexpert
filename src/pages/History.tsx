@@ -10,7 +10,6 @@ import LabResultCard from "@/components/LabResultCard";
 import TrendChart from "@/components/TrendChart";
 import ChangesSummary, { computeChanges } from "@/components/ChangesSummary";
 import DoctorQuestionsCard from "@/components/DoctorQuestionsCard";
-
 import type { LabResult } from "@/pages/Upload";
 
 interface UploadWithResults {
@@ -375,7 +374,6 @@ const History = () => {
           </AnimatePresence>
         )}
       </main>
-      
     </div>
   );
 };

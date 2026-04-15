@@ -102,10 +102,6 @@
     @apply font-heading;
   }
 
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-
   /* Prevent mobile browser zoom on input focus */
   @media screen and (max-width: 768px) {
     input, select, textarea {

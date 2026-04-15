@@ -10,7 +10,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
-
 interface QuestionNote {
   question: string;
   answer: string;
@@ -277,17 +276,17 @@ const VisitRecap = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-3xl mx-auto w-full">
+      <header className="px-6 py-4 flex items-center justify-between max-w-3xl mx-auto w-full">
         <button onClick={() => navigate("/history")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-4 h-4" />
           <span className="text-xl font-bold text-primary font-heading">MyLEx</span>
         </button>
       </header>
 
-      <main className="flex-1 px-5 sm:px-8 py-4 max-w-3xl mx-auto w-full">
+      <main className="flex-1 px-6 py-4 max-w-3xl mx-auto w-full pb-16">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl md:text-4xl font-bold font-heading mb-2">Visit Recap</h1>
-          <p className="text-base text-muted-foreground mb-8 leading-relaxed">
+          <h1 className="text-2xl font-bold font-heading mb-1">Visit Recap</h1>
+          <p className="text-sm text-muted-foreground mb-8">
             {uploadName} · Record what your doctor said and get personalized follow-up tips.
           </p>
 
@@ -296,12 +295,12 @@ const VisitRecap = () => {
             <section className="mb-8">
               <div className="flex items-center gap-2 mb-4">
                 <ClipboardList className="w-5 h-5 text-primary" />
-                <h2 className="text-xl font-bold font-heading">What did your doctor say?</h2>
+                <h2 className="text-lg font-bold font-heading">What did your doctor say?</h2>
               </div>
               <div className="space-y-4">
                 {questionNotes.map((qn, i) => (
-                  <div key={i} className="bg-card rounded-2xl border p-5">
-                    <p className="text-base font-medium text-foreground mb-3">{qn.question}</p>
+                  <div key={i} className="bg-card rounded-xl border p-4">
+                    <p className="text-sm font-medium text-foreground mb-2">{qn.question}</p>
                     <div className="flex gap-2">
                       <Textarea
                         placeholder="What did the doctor say about this?"
@@ -328,10 +327,10 @@ const VisitRecap = () => {
           <section className="mb-8">
             <div className="flex items-center gap-2 mb-4">
               <ListChecks className="w-5 h-5 text-primary" />
-              <h2 className="text-xl font-bold font-heading">General Notes</h2>
+              <h2 className="text-lg font-bold font-heading">General Notes</h2>
             </div>
-            <div className="bg-card rounded-2xl border p-5">
-              <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
+            <div className="bg-card rounded-xl border p-4">
+              <p className="text-xs text-muted-foreground mb-2">
                 New medications, referrals, follow-up appointments, or anything else you want to remember.
               </p>
               <div className="flex gap-2">
@@ -355,15 +354,15 @@ const VisitRecap = () => {
 
           {/* Action buttons */}
           <div className="flex flex-col sm:flex-row gap-3 mb-8">
-            <Button onClick={handleSave} disabled={saving} className="rounded-full gap-2 flex-1 py-6 text-base">
-              {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : saved ? <Check className="w-5 h-5" /> : <Save className="w-5 h-5" />}
+            <Button onClick={handleSave} disabled={saving} className="rounded-full gap-2 flex-1">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
               {saving ? "Saving..." : saved ? "Saved" : "Save Recap"}
             </Button>
             <Button
               onClick={handleGenerateTips}
               disabled={generating}
               variant="secondary"
-              className="rounded-full gap-2 flex-1 py-6 text-base"
+              className="rounded-full gap-2 flex-1"
             >
               {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {generating ? "Generating..." : carePlan ? "Regenerate Tips" : "Get Follow-Up Tips"}
@@ -463,8 +462,8 @@ const VisitRecap = () => {
                   </div>
                 )}
 
-                <div className="p-5 rounded-2xl bg-secondary/50 border">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                <div className="p-4 rounded-xl bg-secondary/50 border">
+                  <p className="text-xs text-muted-foreground">
                     ⚕️ <strong>Disclaimer:</strong> These follow-up tips are AI-generated for educational purposes only. They are meant to support — not replace — your doctor's advice. Always follow your healthcare provider's instructions.
                   </p>
                 </div>
@@ -473,7 +472,6 @@ const VisitRecap = () => {
           </AnimatePresence>
         </motion.div>
       </main>
-      
     </div>
   );
 };

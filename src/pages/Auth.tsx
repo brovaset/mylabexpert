@@ -92,17 +92,17 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="px-5 sm:px-8 py-5 flex items-center max-w-6xl mx-auto w-full">
+      <header className="px-6 py-4 flex items-center max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-4 h-4" />
           <span className="text-xl font-bold text-primary font-heading">MyLEx</span>
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-5 sm:px-8">
+      <main className="flex-1 flex items-center justify-center px-6">
         <div className="w-full max-w-sm">
-          <h1 className="text-3xl md:text-4xl font-bold font-heading mb-3">{title}</h1>
-          <p className="text-base text-muted-foreground mb-8 leading-relaxed">{subtitle}</p>
+          <h1 className="text-2xl font-bold font-heading mb-2">{title}</h1>
+          <p className="text-muted-foreground mb-8 text-sm">{subtitle}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -141,7 +141,7 @@ const Auth = () => {
                 />
               </div>
             )}
-            <Button type="submit" className="w-full rounded-full py-6 text-base" disabled={loading}>
+            <Button type="submit" className="w-full rounded-full" disabled={loading}>
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {view === "login" ? "Sign In" : view === "signup" ? "Sign Up" : "Send Reset Link"}
             </Button>
@@ -151,15 +151,15 @@ const Auth = () => {
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t" />
             </div>
-            <div className="relative flex justify-center text-sm uppercase">
-              <span className="bg-background px-3 text-muted-foreground">Or continue with</span>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
             </div>
           </div>
 
           <Button
             type="button"
             variant="outline"
-            className="w-full rounded-full py-6 text-base"
+            className="w-full rounded-full"
             onClick={handleGoogleSignIn}
             disabled={googleLoading}
           >
@@ -176,7 +176,7 @@ const Auth = () => {
             Sign in with Google
           </Button>
 
-          <p className="text-center text-base text-muted-foreground mt-6">
+          <p className="text-center text-sm text-muted-foreground mt-6">
             {view === "login" ? (
               <>
                 Don't have an account?{" "}
