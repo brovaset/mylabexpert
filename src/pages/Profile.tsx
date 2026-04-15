@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Camera, Loader2, LogOut, Save, User, Plus, X } from "lucide-react";
-import BottomNav from "@/components/BottomNav";
+
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -186,7 +186,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-2xl mx-auto w-full">
         <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
@@ -411,7 +411,7 @@ const Profile = () => {
           </div>
         </motion.div>
       </main>
-      <BottomNav />
+      
     </div>
   );
 };

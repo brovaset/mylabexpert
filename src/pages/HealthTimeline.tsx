@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
-import BottomNav from "@/components/BottomNav";
+
 
 interface TimelineEvent {
   id: string;
@@ -168,7 +168,7 @@ const HealthTimeline = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-20">
+    <div className="min-h-screen flex flex-col bg-background">
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-3xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
@@ -264,7 +264,7 @@ const HealthTimeline = () => {
           </div>
         )}
       </main>
-      <BottomNav />
+      
     </div>
   );
 };

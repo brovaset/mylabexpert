@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import LabResultCard from "@/components/LabResultCard";
 import DoctorQuestionsCard from "@/components/DoctorQuestionsCard";
-import BottomNav from "@/components/BottomNav";
+
 import type { Session } from "@supabase/supabase-js";
 
 export interface LabResult {
@@ -256,7 +256,7 @@ const UploadPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col pb-20">
+    <div className="min-h-screen flex flex-col">
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
@@ -426,7 +426,7 @@ const UploadPage = () => {
           )}
         </AnimatePresence>
       </main>
-      {session && <BottomNav />}
+      
     </div>
   );
 };

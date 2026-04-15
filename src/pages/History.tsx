@@ -10,7 +10,7 @@ import LabResultCard from "@/components/LabResultCard";
 import TrendChart from "@/components/TrendChart";
 import ChangesSummary, { computeChanges } from "@/components/ChangesSummary";
 import DoctorQuestionsCard from "@/components/DoctorQuestionsCard";
-import BottomNav from "@/components/BottomNav";
+
 import type { LabResult } from "@/pages/Upload";
 
 interface UploadWithResults {
@@ -196,7 +196,7 @@ const History = () => {
   });
 
   return (
-    <div className="min-h-screen flex flex-col pb-20">
+    <div className="min-h-screen flex flex-col">
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
@@ -375,7 +375,7 @@ const History = () => {
           </AnimatePresence>
         )}
       </main>
-      <BottomNav />
+      
     </div>
   );
 };
