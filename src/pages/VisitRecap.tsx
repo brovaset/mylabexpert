@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import BottomNav from "@/components/BottomNav";
+
 
 interface QuestionNote {
   question: string;
@@ -276,7 +276,7 @@ const VisitRecap = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-20">
+    <div className="min-h-screen flex flex-col bg-background">
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-3xl mx-auto w-full">
         <button onClick={() => navigate("/history")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-5 h-5" />
@@ -473,7 +473,7 @@ const VisitRecap = () => {
           </AnimatePresence>
         </motion.div>
       </main>
-      <BottomNav />
+      
     </div>
   );
 };

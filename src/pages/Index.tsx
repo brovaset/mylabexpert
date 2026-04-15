@@ -4,7 +4,7 @@ import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircl
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import BottomNav from "@/components/BottomNav";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,7 +74,7 @@ const Index = () => {
   }, [session]);
 
   return (
-    <div className="min-h-screen flex flex-col pb-20">
+    <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
         <h2 className="text-2xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-base font-normal text-muted-foreground">My Lab Expert</span></h2>
@@ -216,7 +216,7 @@ const Index = () => {
         </div>
       </footer>
 
-      {session && <BottomNav />}
+      
     </div>
   );
 };
