@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircle, X } from "lucide-react";
+import { Upload, Brain, FileText, ArrowRight, TrendingUp, Stethoscope, UserCircle, X, Menu, Clock, Map, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import BottomNav from "@/components/BottomNav";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const steps = [
   {
@@ -71,10 +78,36 @@ const Index = () => {
       {/* Header */}
       <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
         <h2 className="text-2xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-base font-normal text-muted-foreground">My Lab Expert</span></h2>
-        {!session && (
+        {!session ? (
           <Button variant="ghost" size="default" className="text-base" onClick={() => navigate("/auth")}>
             Sign In
           </Button>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="shrink-0">
+                <Menu className="w-6 h-6" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={() => navigate("/upload")} className="text-base py-3 gap-3">
+                <Upload className="w-5 h-5" /> Upload
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/history")} className="text-base py-3 gap-3">
+                <Clock className="w-5 h-5" /> My History
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/timeline")} className="text-base py-3 gap-3">
+                <Map className="w-5 h-5" /> Journey
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/profile")} className="text-base py-3 gap-3">
+                <User className="w-5 h-5" /> My Profile
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => supabase.auth.signOut()} className="text-base py-3 gap-3 text-destructive">
+                <LogOut className="w-5 h-5" /> Sign Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </header>
 
