@@ -92,17 +92,17 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="px-6 py-4 flex items-center max-w-6xl mx-auto w-full">
+      <header className="px-5 sm:px-8 py-4 flex items-center max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          <span className="text-xl font-bold text-primary font-heading">MyLEx</span>
+          <ArrowLeft className="w-5 h-5" />
+          <span className="text-2xl font-bold text-primary font-heading">MyLEx</span>
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6">
+      <main className="flex-1 flex items-center justify-center px-5 sm:px-8">
         <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-bold font-heading mb-2">{title}</h1>
-          <p className="text-muted-foreground mb-8 text-sm">{subtitle}</p>
+          <h1 className="text-3xl font-bold font-heading mb-2">{title}</h1>
+          <p className="text-muted-foreground mb-8 text-base leading-relaxed">{subtitle}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -141,8 +141,8 @@ const Auth = () => {
                 />
               </div>
             )}
-            <Button type="submit" className="w-full rounded-full" disabled={loading}>
-              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+            <Button type="submit" className="w-full rounded-full text-base py-6" disabled={loading}>
+              {loading && <Loader2 className="w-5 h-5 animate-spin" />}
               {view === "login" ? "Sign In" : view === "signup" ? "Sign Up" : "Send Reset Link"}
             </Button>
           </form>
@@ -159,7 +159,7 @@ const Auth = () => {
           <Button
             type="button"
             variant="outline"
-            className="w-full rounded-full"
+            className="w-full rounded-full text-base py-6"
             onClick={handleGoogleSignIn}
             disabled={googleLoading}
           >

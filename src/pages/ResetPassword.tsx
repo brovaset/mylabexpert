@@ -58,23 +58,23 @@ const ResetPassword = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="px-6 py-4 flex items-center max-w-6xl mx-auto w-full">
+      <header className="px-5 sm:px-8 py-4 flex items-center max-w-6xl mx-auto w-full">
         <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          <span className="text-xl font-bold text-primary font-heading">MyLEx</span>
+          <ArrowLeft className="w-5 h-5" />
+          <span className="text-2xl font-bold text-primary font-heading">MyLEx</span>
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6">
+      <main className="flex-1 flex items-center justify-center px-5 sm:px-8">
         <div className="w-full max-w-sm">
           {success ? (
             <div className="text-center">
               <CheckCircle className="w-12 h-12 text-success mx-auto mb-4" />
-              <h1 className="text-2xl font-bold font-heading mb-2">Password updated!</h1>
-              <p className="text-muted-foreground text-sm mb-6">
+              <h1 className="text-3xl font-bold font-heading mb-2">Password updated!</h1>
+              <p className="text-muted-foreground text-base mb-6 leading-relaxed">
                 Your password has been reset successfully.
               </p>
-              <Button className="rounded-full" onClick={() => navigate("/history")}>
+              <Button className="rounded-full text-base py-6" onClick={() => navigate("/history")}>
                 Go to My History
               </Button>
             </div>
@@ -85,8 +85,8 @@ const ResetPassword = () => {
             </div>
           ) : (
             <>
-              <h1 className="text-2xl font-bold font-heading mb-2">Set a new password</h1>
-              <p className="text-muted-foreground mb-8 text-sm">
+              <h1 className="text-3xl font-bold font-heading mb-2">Set a new password</h1>
+              <p className="text-muted-foreground mb-8 text-base leading-relaxed">
                 Choose a new password for your account.
               </p>
 
@@ -115,7 +115,7 @@ const ResetPassword = () => {
                     minLength={6}
                   />
                 </div>
-                <Button type="submit" className="w-full rounded-full" disabled={loading}>
+                <Button type="submit" className="w-full rounded-full text-base py-6" disabled={loading}>
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Update Password
                 </Button>
