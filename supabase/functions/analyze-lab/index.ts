@@ -84,13 +84,27 @@ serve(async (req) => {
 
     // Use user ID for rate limiting if authenticated, fall back to IP
     const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const rateLimitKey = user?.id ?? clientIp;
+    const rateLimitKey = user?.id ?? `ip:${clientIp}`;
 
-    // --- Rate limiting ---
-    if (isRateLimited(rateLimitKey)) {
-      return jsonResponse(
-        { error: "Too many requests. Please wait a minute before trying again." },
-        429,
+    // --- Rate limiting (DB-backed) ---
+    const serviceClient = createClient(
+      supabaseUrl,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { allowed, retryAfter } = await checkRateLimit(serviceClient, rateLimitKey);
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({
+          error: `Too many requests. Please wait ${retryAfter} seconds before trying again.`,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Retry-After": String(retryAfter),
+          },
+        },
       );
     }
 
