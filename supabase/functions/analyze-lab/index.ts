@@ -7,20 +7,37 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// --- In-memory rate limiter (per isolate) ---
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
+// --- Rate limiting (DB-backed, cross-isolate) ---
+const RATE_LIMIT_WINDOW_SECONDS = 60; // 1 minute
 const RATE_LIMIT_MAX = 5; // max 5 requests per minute per user/IP
+const ENDPOINT = "analyze-lab";
 
-function isRateLimited(key: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(key);
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return false;
+async function checkRateLimit(
+  serviceClient: ReturnType<typeof createClient>,
+  key: string,
+): Promise<{ allowed: boolean; retryAfter: number }> {
+  try {
+    const { data, error } = await serviceClient.rpc("check_and_increment_rate_limit", {
+      _key: key,
+      _endpoint: ENDPOINT,
+      _max_requests: RATE_LIMIT_MAX,
+      _window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+    });
+
+    if (error) {
+      console.error("Rate limit check failed, failing open:", error.message);
+      return { allowed: true, retryAfter: 0 };
+    }
+
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      allowed: row?.allowed ?? true,
+      retryAfter: row?.retry_after_seconds ?? 0,
+    };
+  } catch (err) {
+    console.error("Rate limit RPC threw, failing open:", err);
+    return { allowed: true, retryAfter: 0 };
   }
-  entry.count++;
-  return entry.count > RATE_LIMIT_MAX;
 }
 
 // --- Allowed MIME types ---
@@ -67,13 +84,27 @@ serve(async (req) => {
 
     // Use user ID for rate limiting if authenticated, fall back to IP
     const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const rateLimitKey = user?.id ?? clientIp;
+    const rateLimitKey = user?.id ?? `ip:${clientIp}`;
 
-    // --- Rate limiting ---
-    if (isRateLimited(rateLimitKey)) {
-      return jsonResponse(
-        { error: "Too many requests. Please wait a minute before trying again." },
-        429,
+    // --- Rate limiting (DB-backed) ---
+    const serviceClient = createClient(
+      supabaseUrl,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { allowed, retryAfter } = await checkRateLimit(serviceClient, rateLimitKey);
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({
+          error: `Too many requests. Please wait ${retryAfter} seconds before trying again.`,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Retry-After": String(retryAfter),
+          },
+        },
       );
     }
 
