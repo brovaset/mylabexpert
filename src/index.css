@@ -40,6 +40,9 @@
     --input: 28 25% 88%;
     --ring: 174 42% 43%;
 
+    --gradient-hero: radial-gradient(ellipse at top, hsl(174 42% 43% / 0.12), transparent 60%), linear-gradient(180deg, hsl(28 60% 95% / 0.6), transparent 70%);
+    --gradient-primary: linear-gradient(135deg, hsl(174 42% 43%), hsl(174 50% 55%));
+
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
@@ -86,6 +89,9 @@
     --border: 220 20% 22%;
     --input: 220 20% 22%;
     --ring: 174 42% 50%;
+
+    --gradient-hero: radial-gradient(ellipse at top, hsl(174 42% 50% / 0.18), transparent 60%), linear-gradient(180deg, hsl(220 25% 13% / 0.6), transparent 70%);
+    --gradient-primary: linear-gradient(135deg, hsl(174 42% 50%), hsl(174 50% 60%));
   }
 }
 

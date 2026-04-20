@@ -136,12 +136,17 @@ const Index = () => {
       </AnimatePresence>
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8">
+      <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 relative overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: "var(--gradient-hero)" }}
+        />
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-16 mt-8"
+          className="relative text-center max-w-2xl mx-auto mb-16 mt-8"
         >
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-foreground mb-5 leading-tight">
             Understand your lab results,{" "}
@@ -167,7 +172,7 @@ const Index = () => {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="w-full max-w-5xl mx-auto mb-20"
+          className="relative w-full max-w-5xl mx-auto mb-20"
         >
           <h2 className="text-center text-sm sm:text-base font-semibold uppercase tracking-widest text-muted-foreground mb-10">
             How it works
