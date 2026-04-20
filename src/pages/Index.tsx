@@ -136,7 +136,12 @@ const Index = () => {
       </AnimatePresence>
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8">
+      <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 relative overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: "var(--gradient-hero)" }}
+        />
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
