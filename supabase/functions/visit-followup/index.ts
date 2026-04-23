@@ -80,7 +80,22 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const { allowed, retryAfter } = await checkRateLimit(serviceClient, rateLimitKey);
+    const keyType = userId ? "user" : "ip";
+    const logBase = {
+      event: "rate_limit_decision",
+      endpoint: ENDPOINT,
+      key_type: keyType,
+      key: rateLimitKey,
+      user_id: userId,
+      ip: clientIp,
+      allowed,
+      retry_after_seconds: retryAfter,
+      window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+      max_requests: RATE_LIMIT_MAX,
+      timestamp: new Date().toISOString(),
+    };
     if (!allowed) {
+      console.warn(JSON.stringify({ ...logBase, level: "warn", reason: "blocked" }));
       return new Response(
         JSON.stringify({
           error: `Too many requests. Please wait ${retryAfter} seconds before trying again.`,
@@ -95,6 +110,7 @@ serve(async (req) => {
         },
       );
     }
+    console.log(JSON.stringify({ ...logBase, level: "info", reason: "allowed" }));
 
     const { lab_results, doctor_questions, question_notes, general_notes, biometrics } = await req.json();
 
