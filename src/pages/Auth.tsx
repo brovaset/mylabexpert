@@ -9,6 +9,71 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 type View = "login" | "signup" | "forgot";
+type ThrottleAction = "login" | "reset" | "signup";
+
+const LOCAL_LOCKOUT_KEY = "auth_lockout_v1";
+const MAX_LOCAL_FAILS = 5;
+const LOCAL_LOCKOUT_MINUTES = 15;
+
+type LocalLockout = { email: string; failures: number; lockedUntil: number | null };
+
+function readLocalLockout(email: string): LocalLockout {
+  try {
+    const raw = localStorage.getItem(LOCAL_LOCKOUT_KEY);
+    if (!raw) return { email, failures: 0, lockedUntil: null };
+    const parsed: LocalLockout = JSON.parse(raw);
+    if (parsed.email !== email) return { email, failures: 0, lockedUntil: null };
+    return parsed;
+  } catch {
+    return { email, failures: 0, lockedUntil: null };
+  }
+}
+
+function writeLocalLockout(state: LocalLockout) {
+  try {
+    localStorage.setItem(LOCAL_LOCKOUT_KEY, JSON.stringify(state));
+  } catch {
+    /* ignore */
+  }
+}
+
+function clearLocalLockout() {
+  try {
+    localStorage.removeItem(LOCAL_LOCKOUT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function callThrottle(
+  action: ThrottleAction,
+  email: string,
+  mode: "check" | "fail",
+): Promise<{ allowed: boolean; retryAfter: number }> {
+  try {
+    const { data, error } = await supabase.functions.invoke("auth-throttle", {
+      body: { action, email, mode },
+    });
+    if (error) {
+      // Fail open on transport errors so users aren't locked out by infra issues
+      console.warn("auth-throttle error, failing open:", error.message);
+      return { allowed: true, retryAfter: 0 };
+    }
+    return {
+      allowed: data?.allowed ?? true,
+      retryAfter: data?.retry_after_seconds ?? 0,
+    };
+  } catch (e) {
+    console.warn("auth-throttle threw, failing open:", e);
+    return { allowed: true, retryAfter: 0 };
+  }
+}
+
+function formatRetry(seconds: number): string {
+  if (seconds <= 60) return `${seconds} seconds`;
+  const mins = Math.ceil(seconds / 60);
+  return `${mins} minute${mins === 1 ? "" : "s"}`;
+}
 
 const Auth = () => {
   const [view, setView] = useState<View>("login");
@@ -45,39 +110,94 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
 
+    const action: ThrottleAction =
+      view === "login" ? "login" : view === "forgot" ? "reset" : "signup";
+    const normalizedEmail = email.trim().toLowerCase();
+
     try {
+      // --- 1. Local UI lockout (instant feedback, easy bypass) ---
+      const local = readLocalLockout(normalizedEmail);
+      if (local.lockedUntil && Date.now() < local.lockedUntil) {
+        const secs = Math.ceil((local.lockedUntil - Date.now()) / 1000);
+        toast({
+          title: "Too many attempts",
+          description: `Please wait ${formatRetry(secs)} before trying again.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // --- 2. Server-enforced throttle check (per IP + per email) ---
+      const pre = await callThrottle(action, normalizedEmail, "check");
+      if (!pre.allowed) {
+        toast({
+          title: "Too many attempts",
+          description: `Please wait ${formatRetry(pre.retryAfter)} before trying again.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // --- 3. Run the actual auth call ---
       if (view === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error) throw error;
+        clearLocalLockout();
         toast({
           title: "Check your email",
-          description: "We've sent you a password reset link.",
+          description: "If that account exists, we've sent a password reset link.",
         });
         setView("login");
       } else if (view === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
         if (error) throw error;
+        clearLocalLockout();
         navigate("/history");
       } else {
         const { error } = await supabase.auth.signUp({
-          email,
+          email: normalizedEmail,
           password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
+        clearLocalLockout();
         toast({
           title: "Account created!",
           description: "Check your email to confirm your account.",
         });
       }
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
+      // --- 4. On failure, record on server + bump local counter ---
+      try {
+        await callThrottle(action, normalizedEmail, "fail");
+      } catch {
+        /* ignore */
+      }
+
+      const prev = readLocalLockout(normalizedEmail);
+      const failures = prev.failures + 1;
+      const lockedUntil =
+        failures >= MAX_LOCAL_FAILS ? Date.now() + LOCAL_LOCKOUT_MINUTES * 60 * 1000 : null;
+      writeLocalLockout({ email: normalizedEmail, failures, lockedUntil });
+
+      if (lockedUntil) {
+        toast({
+          title: "Too many failed attempts",
+          description: `Account temporarily locked. Try again in ${LOCAL_LOCKOUT_MINUTES} minutes or reset your password.`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: error.message,
+          variant: "destructive",
+        });
+      }
     } finally {
       setLoading(false);
     }
