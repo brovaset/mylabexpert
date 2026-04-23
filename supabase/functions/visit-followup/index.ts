@@ -148,11 +148,24 @@ serve(async (req) => {
     }
     console.log(JSON.stringify({ ...logBase, level: "info", reason: "allowed" }));
 
-    const { lab_results, doctor_questions, question_notes, general_notes, biometrics } = await req.json();
-
-    if (!lab_results || !Array.isArray(lab_results)) {
-      return jsonResponse({ error: "lab_results array is required" }, 400);
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch (_) {
+      return jsonResponse({ error: "Invalid JSON body" }, 400);
     }
+
+    const parsed = RequestBodySchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return jsonResponse(
+        {
+          error: "Invalid request payload",
+          issues: parsed.error.flatten(),
+        },
+        400,
+      );
+    }
+    const { lab_results, doctor_questions, question_notes, general_notes, biometrics } = parsed.data;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
