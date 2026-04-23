@@ -1,5 +1,41 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { z } from "https://esm.sh/zod@3.23.8";
+
+// --- Request body schema ---
+const LabResultSchema = z.object({
+  test_name: z.string().trim().min(1).max(200),
+  value: z.union([z.string(), z.number()]).transform((v) => String(v)).pipe(z.string().max(100)),
+  unit: z.string().trim().max(50).optional().default(""),
+  normal_range: z.string().trim().max(200).optional().default(""),
+  status: z.string().trim().max(50).optional().default(""),
+}).passthrough();
+
+const QuestionNoteSchema = z.object({
+  question: z.string().trim().min(1).max(1000),
+  answer: z.string().max(5000).optional().default(""),
+}).passthrough();
+
+const BiometricsSchema = z.object({
+  age: z.number().int().min(0).max(130).optional(),
+  sex: z.string().trim().max(50).optional(),
+  height_cm: z.number().positive().max(300).optional(),
+  weight_kg: z.number().positive().max(700).optional(),
+  daily_water_liters: z.number().nonnegative().max(20).optional(),
+  blood_pressure: z.string().trim().max(50).optional(),
+  smoking_status: z.string().trim().max(50).optional(),
+  diabetic_status: z.string().trim().max(50).optional(),
+  chronic_medications: z.string().max(2000).optional(),
+  allergies: z.string().max(2000).optional(),
+}).passthrough().nullable().optional();
+
+const RequestBodySchema = z.object({
+  lab_results: z.array(LabResultSchema).min(1, "At least one lab result is required").max(200),
+  doctor_questions: z.array(z.string().max(1000)).max(50).optional().default([]),
+  question_notes: z.array(QuestionNoteSchema).max(50).optional().default([]),
+  general_notes: z.string().max(10000).optional().default(""),
+  biometrics: BiometricsSchema,
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
