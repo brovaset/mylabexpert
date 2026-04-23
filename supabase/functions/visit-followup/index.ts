@@ -1,10 +1,44 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+// --- Rate limiting (DB-backed, cross-isolate) ---
+const RATE_LIMIT_WINDOW_SECONDS = 60; // 1 minute
+const RATE_LIMIT_MAX = 5; // max 5 requests per minute per user/IP
+const ENDPOINT = "visit-followup";
+
+async function checkRateLimit(
+  serviceClient: ReturnType<typeof createClient>,
+  key: string,
+): Promise<{ allowed: boolean; retryAfter: number }> {
+  try {
+    const { data, error } = await serviceClient.rpc("check_and_increment_rate_limit", {
+      _key: key,
+      _endpoint: ENDPOINT,
+      _max_requests: RATE_LIMIT_MAX,
+      _window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+    });
+
+    if (error) {
+      console.error("Rate limit check failed, failing open:", error.message);
+      return { allowed: true, retryAfter: 0 };
+    }
+
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      allowed: row?.allowed ?? true,
+      retryAfter: row?.retry_after_seconds ?? 0,
+    };
+  } catch (err) {
+    console.error("Rate limit RPC threw, failing open:", err);
+    return { allowed: true, retryAfter: 0 };
+  }
+}
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -19,6 +53,49 @@ serve(async (req) => {
   }
 
   try {
+    // --- Authenticate user (optional) for rate limit key ---
+    const authHeader = req.headers.get("authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    let userId: string | null = null;
+    if (token) {
+      try {
+        const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+          global: { headers: { Authorization: `Bearer ${token}` } },
+        });
+        const { data: { user } } = await userClient.auth.getUser(token);
+        userId = user?.id ?? null;
+      } catch (_) {
+        // ignore — treat as unauthenticated
+      }
+    }
+
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rateLimitKey = userId ?? `ip:${clientIp}`;
+
+    const serviceClient = createClient(
+      supabaseUrl,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { allowed, retryAfter } = await checkRateLimit(serviceClient, rateLimitKey);
+    if (!allowed) {
+      return new Response(
+        JSON.stringify({
+          error: `Too many requests. Please wait ${retryAfter} seconds before trying again.`,
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Retry-After": String(retryAfter),
+          },
+        },
+      );
+    }
+
     const { lab_results, doctor_questions, question_notes, general_notes, biometrics } = await req.json();
 
     if (!lab_results || !Array.isArray(lab_results)) {
