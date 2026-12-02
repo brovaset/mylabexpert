@@ -36,4 +36,13 @@ Email/password uses Supabase Auth. Google sign-in uses `supabase.auth.signInWith
 
 ## Deploy
 
-Static frontend on Vercel (`vercel.json` SPA rewrites). After deploy, add the Vercel URL to Supabase Auth redirect URLs.
+### GitHub Pages (live)
+- App URL: https://brovaset.github.io/mylabexpert/
+- Workflow: `.github/workflows/deploy-pages.yml` (builds on push to `main`)
+- After first deploy, add that URL to Supabase Auth → Redirect URLs
+
+### Vercel
+- `vercel.json` SPA rewrites are ready
+- Run `npx vercel login` then `npm run deploy` (CLI token must be valid)
+- Set build env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
+- Add the Vercel URL to Supabase Auth redirect URLs
