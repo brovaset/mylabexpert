@@ -43,6 +43,10 @@ Email/password uses Supabase Auth. Google sign-in uses `supabase.auth.signInWith
 
 ### Vercel
 - `vercel.json` SPA rewrites are ready
-- Run `npx vercel login` then `npm run deploy` (CLI token must be valid)
+- Fastest path from this machine:
+  1. Put a token from https://vercel.com/account/tokens into `.vercel-token` (gitignored)
+  2. Run `./scripts/deploy-with-token.sh` in **Terminal.app** (not the Cursor sandbox)
+- Or: grant the Vercel GitHub App access to `brovaset/mylabexpert`, then Import at https://vercel.com/new
 - Set build env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
-- Add the Vercel URL to Supabase Auth redirect URLs
+- Add the production URL to Supabase Auth → Redirect URLs
+- Installable PWA: open the live site on your phone → Share/Add to Home Screen
