@@ -72,15 +72,21 @@ const Index = () => {
   }, [session]);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <header className="px-5 sm:px-8 py-5 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
-        <h2 className="text-2xl font-bold text-primary font-heading shrink-0">MyLEx <span className="text-base font-normal text-muted-foreground">My Lab Expert</span></h2>
+    <div className="min-h-screen flex flex-col bg-[image:var(--gradient-hero)] pb-[env(safe-area-inset-bottom)]">
+      <header className="px-5 sm:px-8 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 flex items-center justify-between max-w-6xl mx-auto w-full gap-2">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-primary font-heading tracking-tight shrink-0">
+            MyLEx
+          </h1>
+          <span className="hidden sm:inline text-sm font-medium text-muted-foreground truncate">
+            My Lab Expert
+          </span>
+        </div>
         <div className="flex items-center gap-1 sm:gap-2">
           {session ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-11 w-11">
+                <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Open menu">
                   <Menu className="w-6 h-6" />
                 </Button>
               </DropdownMenuTrigger>
@@ -104,7 +110,6 @@ const Index = () => {
         </div>
       </header>
 
-      {/* Profile completion banner */}
       <AnimatePresence>
         {showProfileBanner && (
           <motion.div
@@ -125,7 +130,7 @@ const Index = () => {
                   <Button size="default" variant="outline" className="rounded-full text-sm" onClick={() => navigate("/profile")}>
                     Go to Profile
                   </Button>
-                  <button onClick={() => setShowProfileBanner(false)} className="p-2 rounded-full hover:bg-muted">
+                  <button onClick={() => setShowProfileBanner(false)} className="p-2 rounded-full hover:bg-muted" aria-label="Dismiss">
                     <X className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </div>
@@ -135,38 +140,49 @@ const Index = () => {
         )}
       </AnimatePresence>
 
-      {/* Hero */}
       <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-16 mt-8"
+          transition={{ duration: 0.55 }}
+          className="text-center max-w-2xl mx-auto mb-16 mt-6 sm:mt-10"
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-foreground mb-5 leading-tight">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary mb-4">
+            My Lab Expert
+          </p>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-foreground mb-5 leading-tight">
             Understand your lab results,{" "}
             <span className="text-primary">simply.</span>
-          </h1>
+          </h2>
           <p className="text-lg sm:text-xl text-muted-foreground mb-10 max-w-lg mx-auto leading-relaxed">
-            Upload your lab report, get plain-language explanations, get
-            questions to ask your doctor, and track trends over time — no
-            medical degree required.
+            Upload your lab report, get plain-language explanations, questions to ask your doctor, and trends over time — no medical degree required.
           </p>
-          <Button
-            size="lg"
-            className="rounded-full px-10 py-7 text-lg font-semibold gap-3 shadow-md"
-            onClick={() => navigate("/upload")}
-          >
-            Upload Your Lab Results
-            <ArrowRight className="w-6 h-6" />
-          </Button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Button
+              size="lg"
+              className="rounded-full px-10 py-7 text-lg font-semibold gap-3 shadow-md"
+              onClick={() => navigate("/upload")}
+            >
+              Upload Your Lab Results
+              <ArrowRight className="w-6 h-6" />
+            </Button>
+            {!session && (
+              <Button
+                size="lg"
+                variant="outline"
+                className="rounded-full px-8 py-7 text-base"
+                onClick={() => navigate("/auth")}
+              >
+                Create free account
+              </Button>
+            )}
+          </div>
         </motion.div>
 
-        {/* How it works */}
         <motion.section
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          transition={{ duration: 0.55, delay: 0.15 }}
           className="w-full max-w-5xl mx-auto mb-20"
         >
           <h2 className="text-center text-sm sm:text-base font-semibold uppercase tracking-widest text-muted-foreground mb-10">
@@ -176,10 +192,10 @@ const Index = () => {
             {steps.map((step, i) => (
               <motion.div
                 key={step.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 + i * 0.15 }}
-                className="flex flex-col items-center text-center bg-card rounded-2xl p-5 sm:p-6 shadow-sm border"
+                transition={{ duration: 0.45, delay: 0.2 + i * 0.08 }}
+                className="flex flex-col items-center text-center rounded-2xl p-5 sm:p-6 border border-border/60 bg-background/50"
               >
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                   <step.icon className="w-6 h-6 text-primary" />
@@ -196,10 +212,9 @@ const Index = () => {
         </motion.section>
       </main>
 
-      {/* Disclaimer */}
       <footer className="px-5 sm:px-8 py-10 text-center border-t bg-destructive/5">
         <div className="max-w-2xl mx-auto flex items-start gap-4 text-left">
-          <span className="text-3xl leading-none mt-0.5">⚕️</span>
+          <span className="text-3xl leading-none mt-0.5" aria-hidden>⚕️</span>
           <p className="text-base text-foreground leading-relaxed">
             <strong className="text-destructive">Medical Disclaimer:</strong> MyLEx provides
             AI-generated explanations for educational purposes only. It is not a

@@ -167,6 +167,7 @@ serve(async (req) => {
     }
     const { lab_results, doctor_questions, question_notes, general_notes, biometrics } = parsed.data;
 
+    // Server-side only: never expose LOVABLE_API_KEY to the Vite client / .env frontend bundle.
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
