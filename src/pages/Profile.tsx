@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import ApiKeysCard from "@/components/ApiKeysCard";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -402,6 +403,8 @@ const Profile = () => {
               Save Profile
             </Button>
           </div>
+
+          {userId && <ApiKeysCard userId={userId} />}
 
           <div className="border-t mt-12 pt-8">
             <Button variant="outline" className="w-full rounded-full gap-2 py-6 text-base text-destructive hover:text-destructive" onClick={async () => { await supabase.auth.signOut(); navigate("/"); }}>

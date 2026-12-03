@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+    "authorization, x-client-info, apikey, x-api-key, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 // --- Rate limiting (DB-backed, cross-isolate) ---
@@ -80,17 +80,44 @@ serve(async (req) => {
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-
-    // Use user ID for rate limiting if authenticated, fall back to IP
-    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const rateLimitKey = user?.id ?? `ip:${clientIp}`;
-
-    // --- Rate limiting (DB-backed) ---
     const serviceClient = createClient(
       supabaseUrl,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // --- Optional personal API key (external integrations) ---
+    const apiKeyHeader = req.headers.get("x-api-key")?.trim();
+    let apiKeyOwner: string | null = null;
+    let apiKeyId: string | null = null;
+    if (apiKeyHeader) {
+      if (!/^mylex_[A-Za-z0-9]{40}$/.test(apiKeyHeader)) {
+        return jsonResponse({ error: "Invalid API key" }, 401);
+      }
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(apiKeyHeader));
+      const keyHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      const { data: keyRow } = await serviceClient
+        .from("api_keys")
+        .select("id, user_id")
+        .eq("key_hash", keyHash)
+        .is("revoked_at", null)
+        .maybeSingle();
+      if (!keyRow) {
+        return jsonResponse({ error: "Invalid or revoked API key" }, 401);
+      }
+      apiKeyOwner = keyRow.user_id;
+      apiKeyId = keyRow.id;
+      await serviceClient.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyRow.id);
+    }
+
+    const { data: { user }, error: authError } = apiKeyOwner
+      ? { data: { user: { id: apiKeyOwner } }, error: null }
+      : await supabase.auth.getUser(token);
+
+    // Rate limit per API key, then per user, falling back to IP
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rateLimitKey = apiKeyId ? `apikey:${apiKeyId}` : (user?.id ?? `ip:${clientIp}`);
+
+    // --- Rate limiting (DB-backed) ---
     const { allowed, retryAfter } = await checkRateLimit(serviceClient, rateLimitKey);
     if (!allowed) {
       return new Response(
